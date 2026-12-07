@@ -9,6 +9,7 @@ import { ChatWidget } from "./components/chat/ChatWidget.jsx";
 import { Login, Register, ForgotPassword, ResetPassword, VerifyEmail } from "./pages/Auth.jsx";
 import { NotFound } from "./pages/InfoPage.jsx";
 import { ErrorBoundary } from "./components/ui/Ui.jsx";
+import { CustomCursor } from "./components/ui/CustomCursor.jsx";
 import { useSite, useAuth } from "./context/AppProvider.jsx";
 import { preloadHeroMedia } from "./utils/preload.js";
 
@@ -132,6 +133,7 @@ export default function App() {
       </ErrorBoundary>
       <Footer />
       <ChatWidget />
+      <CustomCursor />
     </>
   );
 }

@@ -20,6 +20,64 @@ button { font-family: inherit; }
 input, select, textarea { font-family: inherit; }
 ::selection { background: var(--accent-precious); color: var(--action-text); }
 
+/* ==========================================================================
+   Custom scrollbars — a gilded edge on every scrollable surface
+   ========================================================================== */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent-precious) 62%, transparent) var(--surface-sunk);
+}
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--surface-sunk); }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent-precious) 48%, var(--surface-sunk));
+  border: 2px solid var(--surface-sunk);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent-precious); }
+::-webkit-scrollbar-thumb:active { background: var(--accent-precious-strong); }
+::-webkit-scrollbar-corner { background: var(--surface-sunk); }
+
+/* ==========================================================================
+   Bespoke pointer — oxblood dot with a trailing loupe ring
+   (fine pointers only; native cursor kept for touch & reduced motion)
+   ========================================================================== */
+.rm-cursor { position: fixed; inset: 0; z-index: 900; pointer-events: none; display: none; }
+@media (hover: hover) and (pointer: fine) { .rm-cursor { display: block; } }
+@media (hover: hover) and (pointer: fine) {
+  html.rm-cursor-on, html.rm-cursor-on * { cursor: none !important; }
+}
+.rm-cursor__dot, .rm-cursor__ring { position: fixed; top: 0; left: 0; pointer-events: none; opacity: 0; will-change: transform; }
+.rm-cursor__dot {
+  width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: var(--accent-precious);
+  transition: opacity 200ms var(--ease), width 200ms var(--ease), height 200ms var(--ease), margin 200ms var(--ease);
+}
+.rm-cursor__ring {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-precious) 55%, transparent);
+  transition: opacity 220ms var(--ease), width 300ms var(--ease-spring), height 300ms var(--ease-spring), margin 300ms var(--ease-spring), border-color 220ms var(--ease), background-color 220ms var(--ease), border-radius 220ms var(--ease);
+}
+.rm-cursor.is-visible .rm-cursor__dot, .rm-cursor.is-visible .rm-cursor__ring { opacity: 1; }
+/* interactive targets — the loupe blossoms */
+.rm-cursor.is-link .rm-cursor__dot { opacity: 0; }
+.rm-cursor.is-link .rm-cursor__ring {
+  width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-color: var(--accent-precious);
+  background: color-mix(in srgb, var(--accent-precious) 8%, transparent);
+}
+/* text fields — a fine oxblood caret */
+.rm-cursor.is-text .rm-cursor__dot { opacity: 0; }
+.rm-cursor.is-text .rm-cursor__ring {
+  width: 2px; height: 26px; margin: -13px 0 0 -1px;
+  border: 0; border-radius: 1px;
+  background: var(--accent-precious);
+}
+.rm-cursor.is-down .rm-cursor__dot { opacity: 0; }
+.rm-cursor.is-down .rm-cursor__ring { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+@media (prefers-reduced-motion: reduce) { .rm-cursor { display: none !important; } }
+@media (forced-colors: active) { .rm-cursor { display: none !important; } }
+
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 .rm-page { flex: 1; display: flex; flex-direction: column; }
 @keyframes rm-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

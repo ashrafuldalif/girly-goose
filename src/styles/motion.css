@@ -1,0 +1,293 @@
+/* ==========================================================================
+   GIRLY GOOSE motion layer — one language for every state change.
+   GPU-friendly only (transform + opacity). Reduced motion disables all of it.
+   ========================================================================== */
+
+/* ---------- keyframes ---------- */
+@keyframes rm-page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes rm-slide-up {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+@keyframes rm-slide-down {
+  from { opacity: 0; transform: translateY(-18px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-slide-right {
+  from { opacity: 0; transform: translateX(-36px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-zoom-in {
+  from { opacity: 0; transform: scale(.955); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-pop {
+  0%   { transform: scale(.55); }
+  60%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes rm-disclosure {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rm-pulse {
+  0%, 100% { opacity: .3; }
+  50%      { opacity: .95; }
+}
+@keyframes rm-splash-mark {
+  from { opacity: 0; letter-spacing: 22px; transform: translateY(8px); }
+  to   { opacity: 1; letter-spacing: 14px; transform: none; }
+}
+@keyframes rm-boot-line {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes rm-toast-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- route transitions (every page change) ----------
+   Opacity-only on purpose: a persisted transform on the route wrapper would
+   become the containing block for position:fixed descendants (filter drawer,
+   PDP purchase bar) and scroll them out of the viewport. */
+@keyframes rm-route-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.rm-route-anim { animation: rm-route-in 380ms var(--ease); }
+
+/* lazy-route fallback: wordmark pulse instead of a spinner */
+.rm-route-fallback { min-height: 60vh; display: grid; place-content: center; }
+.rm-route-fallback span {
+  font: 300 30px/1 var(--font-display); letter-spacing: 12px; color: var(--text-muted);
+  animation: rm-pulse 1.3s ease-in-out infinite;
+}
+
+/* ---------- boot splash (loading screen) ---------- */
+.rm-splash {
+  position: fixed; inset: 0; z-index: 500; background: var(--surface-base);
+  display: grid; place-content: center;
+  transition: opacity 520ms var(--ease), visibility 520ms var(--ease);
+}
+.rm-splash.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.rm-splash__mark {
+  display: block; text-align: center;
+  font: 300 46px/1 var(--font-display); letter-spacing: 14px; text-indent: 14px;
+  color: var(--text-primary);
+  animation: rm-splash-mark 900ms var(--ease) both;
+}
+.rm-splash__line {
+  display: block; width: 190px; height: 1px; margin: 26px auto;
+  background: var(--border-subtle); position: relative; overflow: hidden;
+}
+.rm-splash__line i {
+  position: absolute; inset: 0; background: var(--accent-precious);
+  transform-origin: left; animation: rm-boot-line 1.15s var(--ease) both;
+}
+.rm-splash__tag {
+  display: block; text-align: center; font: 400 10px/16px var(--font-body);
+  letter-spacing: 4px; text-transform: uppercase; color: var(--text-muted);
+  animation: rm-fade-in 800ms 350ms var(--ease) both;
+}
+
+/* ---------- overlays & pop-ups slide ---------- */
+.rm-overlay { animation: rm-fade-in 220ms var(--ease) both; }
+.rm-modal { animation: rm-slide-up 380ms var(--ease) both; }
+/* bottom-sheet feel on small screens */
+@media (max-width: 679px) {
+  .rm-overlay { padding: 0; align-items: flex-end; }
+  .rm-modal { width: 100%; max-height: 92vh; border-left: 0; border-right: 0; border-bottom: 0; animation: rm-sheet-up 420ms var(--ease) both; }
+}
+.rm-search-overlay { animation: rm-fade-in 220ms var(--ease) both; }
+.rm-search { animation: rm-slide-down 340ms var(--ease) both; }
+
+/* full-screen mobile menu: veil fades, panel rises */
+.rm-mnav--overlay.is-open { animation: rm-fade-in 260ms var(--ease) both; }
+.rm-mnav--overlay.is-open .rm-mnav__panel { animation: rm-slide-up 380ms var(--ease) both; }
+
+/* mobile filters drawer slides in from the left */
+@media (max-width: 1023px) {
+  .rm-filters.is-open { animation: rm-slide-right 380ms var(--ease) both; }
+}
+
+/* image zoom lightbox */
+.rm-overlay > img { animation: rm-zoom-in 300ms var(--ease) both; }
+
+/* ---------- micro-interactions on state changes ---------- */
+/* buttons: press feedback everywhere */
+.rm-btn, .adm-btn, .rm-chip, .rm-size, .rm-copy-btn, .rm-rating-input button, .rm-pagination button {
+  transition: transform 140ms var(--ease),
+              background-color var(--dur-hover) var(--ease),
+              border-color var(--dur-hover) var(--ease),
+              color var(--dur-hover) var(--ease);
+}
+.rm-btn:active:not(:disabled), .rm-btn[aria-busy="true"] { transform: translateY(1px); }
+.adm-btn:active:not(:disabled) { transform: translateY(1px); }
+.rm-chip:active, .rm-size:active:not(:disabled) { transform: scale(.96); }
+
+/* wishlist heart pops when toggled */
+.rm-icon[aria-pressed="true"] .rm-glyph { animation: rm-pop 380ms var(--ease); }
+
+/* cart count badge pops on change */
+.rm-cart-count { animation: rm-pop 380ms var(--ease); display: grid; }
+
+/* nav link: animated hairline underline */
+.rm-nav a { position: relative; }
+.rm-nav a::after {
+  content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 1px;
+  background: var(--text-primary); transform: scaleX(0); transform-origin: left;
+  transition: transform 260ms var(--ease);
+}
+.rm-nav a:hover::after, .rm-nav a[aria-current="page"]::after { transform: scaleX(1); }
+
+/* disclosure panels slide open */
+.rm-disclosure__panel:not([hidden]) { animation: rm-disclosure 300ms var(--ease) both; }
+
+/* PDP gallery: crossfade on image change (element is keyed) */
+.rm-pdp__primary img { animation: rm-fade-in 420ms var(--ease) both; }
+
+/* account tab panel fades on switch (element is keyed) */
+.rm-account__panel.rm-anim { animation: rm-page-in 360ms var(--ease) both; }
+
+/* ---------- lists: gentle staggered entrance (cards only — overlays/nested popups excluded) ---------- */
+.rm-grid > article { animation: rm-page-in 480ms var(--ease) both; }
+.rm-grid > article:nth-of-type(2) { animation-delay: 45ms; }
+.rm-grid > article:nth-of-type(3) { animation-delay: 90ms; }
+.rm-grid > article:nth-of-type(4) { animation-delay: 135ms; }
+.rm-grid > article:nth-of-type(5) { animation-delay: 180ms; }
+.rm-grid > article:nth-of-type(6) { animation-delay: 225ms; }
+.rm-grid > article:nth-of-type(7) { animation-delay: 270ms; }
+.rm-grid > article:nth-of-type(8) { animation-delay: 315ms; }
+.rm-grid > article:nth-of-type(n+9) { animation-delay: 340ms; }
+
+.adm-table tbody tr { animation: rm-fade-in 320ms var(--ease) both; }
+.adm-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+.adm-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+.adm-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+.adm-table tbody tr:nth-child(5) { animation-delay: 120ms; }
+.adm-table tbody tr:nth-child(n+6) { animation-delay: 140ms; }
+
+.adm-feed__row { animation: rm-fade-in 300ms var(--ease) both; }
+.adm-card { animation: rm-page-in 420ms var(--ease) both; }
+.adm-stat { animation: rm-page-in 420ms var(--ease) both; }
+.adm-stat:nth-child(2) { animation-delay: 40ms; }
+.adm-stat:nth-child(3) { animation-delay: 80ms; }
+.adm-stat:nth-child(4) { animation-delay: 120ms; }
+.adm-stat:nth-child(5) { animation-delay: 160ms; }
+.adm-stat:nth-child(n+6) { animation-delay: 200ms; }
+
+/* toasts: slide in from the right (overrides global keyframe with a softer one) */
+.rm-toast { animation: rm-toast-in 340ms var(--ease) both; }
+
+/* ---------- reduced motion: everything above becomes instant ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rm-route-anim, .rm-route-fallback span, .rm-splash, .rm-splash__mark,
+  .rm-splash__line i, .rm-splash__tag, .rm-overlay, .rm-modal, .rm-search,
+  .rm-search-overlay, .rm-mnav--overlay.is-open, .rm-mnav--overlay.is-open .rm-mnav__panel,
+  .rm-filters.is-open, .rm-overlay > img, .rm-icon[aria-pressed="true"] .rm-glyph,
+  .rm-cart-count, .rm-disclosure__panel:not([hidden]), .rm-pdp__primary img,
+  .rm-account__panel.rm-anim, .rm-grid > *, .adm-table tbody tr,
+  .adm-feed__row, .adm-card, .adm-stat, .rm-toast, .rm-nav a::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Animated icon batch — draw-on strokes in the house glyph style
+   (24px / 1.25px strokes, inline SVG + CSS only: no player library, no CDN,
+   works on any hosting platform). pathLength=1 on every shape enables
+   stroke-dash draw-on. Triggers: hover, press, mount.
+   ========================================================================== */
+.rm-glyph path, .rm-glyph circle { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes rm-icon-draw { from { stroke-dashoffset: 1; opacity: .25; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes rm-knob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.5px); } }
+
+/* search — lens draws, handle sweeps in */
+.rm-icon:hover [data-glyph="search"] circle { animation: rm-icon-draw 520ms var(--ease) both; }
+.rm-icon:hover [data-glyph="search"] path { animation: rm-icon-draw 400ms 150ms var(--ease) both; }
+
+/* account — head draws, then shoulders */
+.rm-icon:hover [data-glyph="account"] circle { animation: rm-icon-draw 460ms var(--ease) both; }
+.rm-icon:hover [data-glyph="account"] path { animation: rm-icon-draw 520ms 130ms var(--ease) both; }
+
+/* bag — body draws, then handle */
+.rm-icon:hover [data-glyph="bag"] path:nth-of-type(1) { animation: rm-icon-draw 480ms var(--ease) both; }
+.rm-icon:hover [data-glyph="bag"] path:nth-of-type(2) { animation: rm-icon-draw 420ms 140ms var(--ease) both; }
+
+/* menu — staggered line draw */
+.rm-icon:hover [data-glyph="menu"] path { animation: rm-icon-draw 400ms var(--ease) both; }
+.rm-icon:hover [data-glyph="menu"] path:nth-of-type(2) { animation-delay: 90ms; }
+
+/* close — draws itself when its overlay mounts */
+.rm-overlay .rm-modal__head [data-glyph="close"] path,
+.rm-mnav__bar [data-glyph="close"] path { animation: rm-icon-draw 380ms var(--ease) both; }
+.rm-overlay .rm-modal__head [data-glyph="close"] path:nth-of-type(2),
+.rm-mnav__bar [data-glyph="close"] path:nth-of-type(2) { animation-delay: 100ms; }
+
+/* filter — knobs slide along their rails */
+.rm-icon:hover [data-glyph="filter"] circle { animation: rm-knob 720ms var(--ease); }
+.rm-icon:hover [data-glyph="filter"] circle:nth-of-type(2) { animation-delay: 120ms; }
+
+/* wishlist — heart draws itself when pressed (with the existing pop) */
+.rm-icon[aria-pressed="true"] [data-glyph="wishlist"] path { animation: rm-icon-draw 460ms var(--ease) both; }
+
+/* disclosure plus/minus rotates on hover */
+.rm-disclosure__trigger [data-glyph="plus"], .rm-disclosure__trigger [data-glyph="minus"] { transition: transform 250ms var(--ease); }
+.rm-disclosure__trigger:hover [data-glyph="plus"] { transform: rotate(90deg); }
+
+/* text-link arrows slide on hover */
+.rm-link .rm-glyph { transition: transform 220ms var(--ease); }
+.rm-link:hover .rm-glyph { transform: translateX(3px); }
+
+/* ==========================================================================
+   Nav redesign — announcement hairline + refined sticky header
+   ========================================================================== */
+.rm-announce {
+  background: var(--surface-editorial); border-bottom: 1px solid var(--border-subtle);
+  padding: 9px var(--space-32); text-align: center;
+  font: 500 10px/15px var(--font-body); letter-spacing: 2.2px; text-transform: uppercase;
+  color: var(--text-secondary); position: relative; z-index: 121;
+}
+.rm-announce em { font-style: normal; color: var(--accent-precious); }
+@media (max-width: 599px) {
+  .rm-announce { text-align: left; font-size: 11px; letter-spacing: 1.4px; padding: 8px 16px; }
+}
+
+.rm-header {
+  min-height: 72px;
+  transition: min-height var(--dur-transition) var(--ease),
+              border-color var(--dur-transition) var(--ease);
+}
+.rm-header.is-scrolled { min-height: 64px; }
+.rm-header__left { display: flex; align-items: center; gap: var(--space-40); min-width: 0; }
+.rm-header__burger { display: none; }
+@media (max-width: 1023px) {
+  .rm-header__burger { display: inline-flex; }
+  .rm-header__left { gap: var(--space-16); }
+}
+.rm-nav a[aria-current="page"] { color: var(--text-primary); }
+
+/* splash: the line pulses while the hero video loads, then fills */
+.rm-splash.is-loading .rm-splash__line i {
+  transform: scaleX(0.35); transform-origin: left;
+  animation: rm-boot-line 480ms var(--ease) both, rm-boot-pulse 1.15s ease-in-out 480ms infinite;
+}
+@keyframes rm-boot-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* sun / moon — theme toggle: rays draw + crescent draws */
+.rm-icon:hover [data-glyph="sun"] circle { animation: rm-icon-draw 420ms var(--ease) both; }
+.rm-icon:hover [data-glyph="sun"] path { animation: rm-icon-draw 560ms 120ms var(--ease) both; }
+.rm-icon:hover [data-glyph="moon"] path { animation: rm-icon-draw 560ms var(--ease) both; }

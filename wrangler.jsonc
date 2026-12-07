@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ramisa",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ramisa",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "JWT_SECRET_DEV": "dev-only-insecure-secret-change-me",
+    "SITE_URL": "http://localhost:8787",
+    "STORE_BKASH_NUMBER": "01XXXXXXXXX",
+    "STORE_NAGAD_NUMBER": "01XXXXXXXXX",
+    "STORE_ROCKET_NUMBER": "01XXXXXXXXX"
+  },
+  // Set these secrets before production deploy: `npx wrangler secret put JWT_SECRET` etc.
+  // Optional integrations (each degrades gracefully when unset):
+  //   RESEND_API_KEY  — transactional email delivery (else mails land in the CMS "Email outbox")
+  //   R2 bucket binding MEDIA — product image uploads (else admins paste image URLs)
+  "r2_buckets": [],
+  "observability": { "enabled": true }
+}

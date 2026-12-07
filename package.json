@@ -1,0 +1,34 @@
+{
+  "name": "ramisa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "RAMISA — luxury jewelry e-commerce platform (React 18 + Hono 4 on Cloudflare Workers + D1)",
+  "scripts": {
+    "dev:web": "vite",
+    "dev:api": "wrangler dev",
+    "dev": "npm run build && wrangler dev",
+    "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed": "node scripts/seed-builder.mjs && wrangler d1 execute DB --local --file=seed/seed.sql",
+    "db:seed:remote": "node scripts/seed-builder.mjs && wrangler d1 execute DB --remote --file=seed/seed.sql",
+    "smoke": "node scripts/smoke.mjs",
+    "audit": "node scripts/backend-audit.mjs",
+    "db:clean": "node scripts/db-clean.mjs",
+    "preview": "npm run build && wrangler dev"
+  },
+  "dependencies": {
+    "hono": "^4.6.14",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "wrangler": "^4.24.0"
+  }
+}

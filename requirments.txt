@@ -1,0 +1,545 @@
+E-COMMERCE WEBSITE — COMPLETE REQUIREMENTS
+File: requirments.txt
+
+============================================================
+1. PROJECT OVERVIEW
+============================================================
+
+Build a complete, responsive e-commerce website with three main areas:
+1. Customer-facing website
+2. Admin and staff dashboard
+3. Backend services, database, integrations, and security
+
+The website should allow customers to discover products, create accounts, place orders, pay, and track deliveries. Administrators should be able to manage products, inventory, customers, orders, payments, delivery, promotions, content, and reports.
+
+============================================================
+2. CUSTOMER-FACING WEBSITE
+============================================================
+
+2.1 Homepage
+- Website logo and branding
+- Responsive navigation bar
+- Product search bar
+- Search suggestions
+- Product category menu
+- Hero banner or promotional slider
+- Featured products
+- Best-selling products
+- New arrivals
+- Special offers and discounts
+- Flash-sale section
+- Recommended products
+- Brand showcase
+- Newsletter subscription
+- Footer with useful links
+- Contact information
+- Social media links
+
+2.2 User Authentication
+- Customer registration
+- Login and logout
+- Email verification
+- Phone number verification using OTP (optional)
+- Forgot-password flow
+- Password reset
+- Google or Facebook login (optional)
+- Guest checkout
+- Secure session handling
+
+2.3 Product Browsing and Discovery
+- Product listing pages
+- Product categories and subcategories
+- Product search
+- Search suggestions
+- Filter by category
+- Filter by price range
+- Filter by brand
+- Filter by color, size, or other attributes
+- Filter by availability
+- Sort by price, popularity, rating, and newest
+- Pagination or load more
+- Product result count
+
+2.4 Product Details
+- Product name and description
+- Multiple product images
+- Image gallery and zoom
+- Product video (optional)
+- Regular price
+- Discounted price
+- Discount percentage or amount
+- SKU or product code
+- Stock availability
+- Product variations (size, color, model, etc.)
+- Quantity selector
+- Add to cart
+- Buy now
+- Add to wishlist
+- Product specifications
+- Customer reviews and ratings
+- Related products
+- Frequently bought together
+- Shipping or delivery information
+
+2.5 Shopping Cart
+- Add products to cart
+- Remove products from cart
+- Update quantities
+- Select or update product variations
+- Cart subtotal
+- Discount calculation
+- Coupon application
+- Delivery charge calculation
+- Total price calculation
+- Save cart between visits for logged-in users
+- Validate stock and current prices before checkout
+
+2.6 Checkout
+- Customer name
+- Phone number
+- Email address
+- Delivery address
+- District, city, and area
+- Shipping method
+- Order summary
+- Coupon code
+- Payment method selection
+- Cash on Delivery option
+- Online payment option
+- Place order
+- Order confirmation page
+- Order confirmation notification
+
+2.7 Payment Options
+- Cash on Delivery (COD)
+- Online payment gateway
+- bKash
+- Nagad
+- Rocket
+- Debit and credit cards
+- Payment status tracking
+- Payment confirmation
+- Transaction history
+- Refund processing
+- Secure payment verification using the gateway's server-side verification process
+
+2.8 Customer Account / Dashboard
+- View and edit profile
+- Change password
+- Manage saved addresses
+- View order history
+- View order details
+- Track orders
+- Request order cancellation
+- Request returns or refunds
+- Manage wishlist
+- Submit product reviews and ratings
+- View notifications
+- View transaction history
+- Logout
+
+2.9 Information and Support Pages
+- About Us
+- Contact Us
+- Frequently Asked Questions (FAQ)
+- Privacy Policy
+- Terms and Conditions
+- Return and Refund Policy
+- Shipping and Delivery Policy
+- Customer support information
+- Live chat (optional)
+
+============================================================
+3. ADMIN PANEL
+============================================================
+
+3.1 Admin Dashboard
+- Total sales
+- Total revenue
+- Total orders
+- Total customers
+- Total products
+- Pending orders
+- Processing orders
+- Shipped orders
+- Completed orders
+- Cancelled orders
+- Low-stock products
+- Out-of-stock products
+- Sales analytics
+- Revenue charts
+- Recent orders
+- Recent customers
+- Date-range filters
+
+3.2 Product Management
+- Add products
+- Edit products
+- Delete or archive products
+- Upload product images
+- Manage product image gallery
+- Manage product descriptions
+- Set regular prices
+- Set discounted prices
+- Manage SKU
+- Manage stock quantity
+- Manage product variations
+- Publish or unpublish products
+- Bulk product upload
+- Bulk product editing
+- Product status management
+
+3.3 Category and Brand Management
+- Create categories
+- Edit categories
+- Delete categories
+- Create subcategories
+- Upload category images
+- Enable or disable categories
+- Create and manage brands (if applicable)
+
+3.4 Order Management
+- View all orders
+- Search and filter orders
+- View order details
+- Confirm orders
+- Process orders
+- Mark orders as shipped
+- Mark orders as delivered
+- Cancel orders
+- Update order status
+- Assign delivery service
+- Add courier tracking number
+- Print invoices
+- Generate order reports
+- View order status history
+
+3.5 Customer Management
+- View customers
+- Search customers
+- View customer profiles
+- View customer order history
+- Edit customer information where permitted
+- Block or unblock accounts
+- Manage customer complaints
+- View customer contact information
+
+3.6 Inventory Management
+- Track available stock
+- Update stock quantities
+- Low-stock alerts
+- Out-of-stock alerts
+- Stock-in records
+- Stock-out records
+- Stock adjustments
+- Stock adjustment history
+- Product stock reports
+- Prevent orders exceeding available stock
+
+3.7 Promotion and Discount Management
+- Create discount campaigns
+- Create and manage coupon codes
+- Set coupon start and expiry dates
+- Set minimum purchase amount
+- Set percentage discounts
+- Set fixed-amount discounts
+- Set usage limits
+- Set per-customer usage limits
+- Restrict coupons to selected products or categories
+- Manage flash sales
+- Manage free-shipping campaigns
+- Manage promotional banners
+
+3.8 Payment Management
+- View payment transactions
+- Verify payment status
+- Track COD payments
+- Manage payment statuses
+- Process or record refunds
+- View payment details
+- Generate payment reports
+
+3.9 Review Management
+- View customer reviews
+- Approve or reject reviews
+- Remove inappropriate reviews
+- Reply to reviews
+- Reported-review handling
+
+3.10 Website Content Management
+- Manage homepage banners
+- Manage homepage sections
+- Manage navigation menus
+- Manage footer content
+- Manage About Us page
+- Manage FAQ content
+- Manage policy pages
+- Manage SEO settings
+- Manage promotional content
+
+3.11 Admin and Staff Management
+- Admin login
+- Multiple admin accounts
+- Create staff accounts
+- Role-based permissions
+- Super Admin role
+- Product Manager role
+- Order Manager role
+- Customer Support role
+- Restrict access by permission
+- Admin activity logs
+
+============================================================
+4. DELIVERY AND SHIPPING MANAGEMENT
+============================================================
+
+- Configure delivery charges
+- Configure inside-city delivery charges
+- Configure outside-city delivery charges
+- Configure district- or area-based delivery
+- Support multiple shipping methods
+- Integrate delivery partners where supported
+- Store courier tracking numbers
+- Track shipment status
+- Show delivery status to customers
+- Show estimated delivery dates where available
+- Manage failed deliveries
+- Manage return shipments
+- Record delivery fees and COD collection status
+
+Potential Bangladesh courier integrations:
+- Pathao Courier
+- Steadfast Courier
+- RedX
+- Sundarban Courier
+
+Integration availability, API access, and commercial terms must be checked with each courier.
+
+============================================================
+5. SECURITY AND BACKEND REQUIREMENTS
+============================================================
+
+- Hash passwords using a secure password-hashing algorithm
+- Secure authentication and authorization
+- Role-based access control
+- Protect against SQL injection using prepared statements or a safe ORM
+- Protect against cross-site scripting (XSS)
+- Protect against cross-site request forgery (CSRF)
+- Validate and sanitize user input
+- Validate uploaded file types, sizes, and contents
+- Store uploads safely and generate safe filenames
+- Rate-limit login and sensitive endpoints
+- Secure session and cookie configuration
+- Use HTTPS / SSL
+- Verify payment transactions server-side
+- Prevent duplicate order and payment processing
+- Validate product prices and stock on the server
+- Maintain database backups
+- Maintain application and error logs
+- Maintain admin activity logs
+- Use appropriate access controls for customer data
+- Handle errors without exposing secrets or sensitive system details
+- Configure secure environment variables for credentials and API keys
+
+============================================================
+6. SEO, PERFORMANCE, AND ACCESSIBILITY
+============================================================
+
+- SEO-friendly URLs
+- Unique meta titles
+- Meta descriptions
+- Image alternative text (alt text)
+- XML sitemap
+- Robots.txt
+- Structured data for products where appropriate
+- Google Analytics or another analytics platform
+- Google Search Console
+- Meta Pixel where required
+- Optimized images
+- Lazy loading for images
+- Caching
+- Responsive design
+- Mobile-friendly interface
+- Fast page loading
+- Pagination for large product lists
+- Efficient database queries and indexes
+- Custom 404 page
+- Accessible labels and keyboard navigation
+- Readable color contrast
+- Clear form validation and error messages
+
+============================================================
+7. OPTIONAL ADVANCED FEATURES
+============================================================
+
+- AI customer-support chatbot
+- AI product recommendations
+- AI-powered product search
+- QR-code and barcode scanning
+- Advanced sales analytics
+- Affiliate marketing system
+- Multi-vendor marketplace
+- Product comparison
+- Recently viewed products
+- Abandoned-cart recovery
+- Automated email notifications
+- SMS notifications
+- WhatsApp notifications
+- Loyalty points
+- Referral rewards
+- Gift cards
+- Subscription products
+- Multi-language support
+- Multi-currency support
+- Automated stock alerts
+- Automated order-status notifications
+- Customer segmentation
+- Scheduled promotional campaigns
+
+============================================================
+8. SUGGESTED DATABASE TABLES
+============================================================
+
+Core user and access tables:
+- users — customer accounts
+- admins — administrator accounts (or use users with roles)
+- roles — available roles
+- permissions — available permissions
+- role_permissions — permissions assigned to roles
+
+Product tables:
+- categories — product categories
+- brands — product brands, if applicable
+- products — product information
+- product_images — product image gallery
+- product_variants — size, color, and other variations
+- product_attributes — product attribute definitions, if needed
+- inventory — current stock information
+- stock_movements — stock-in, stock-out, and adjustment history
+
+Shopping tables:
+- carts — customer shopping carts
+- cart_items — products in carts
+- wishlists — customer wishlists
+- wishlist_items — products saved in wishlists
+
+Order and payment tables:
+- orders — order information
+- order_items — products included in orders
+- payments — payment transactions
+- refunds — refund records
+- addresses — customer delivery addresses
+- shipments — delivery and courier information
+- order_status_history — order status changes
+
+Promotion and engagement tables:
+- coupons — discount coupon information
+- coupon_usages — coupon usage records
+- reviews — product reviews and ratings
+- notifications — customer notifications
+- returns — return and refund requests
+
+Website and administration tables:
+- banners — homepage and promotional banners
+- pages — editable website pages
+- settings — website configuration
+- activity_logs — admin and important system activities
+
+Database design notes:
+- Use primary keys and foreign keys appropriately.
+- Add indexes to frequently searched and joined columns.
+- Store money using an appropriate fixed-precision decimal type, not floating-point.
+- Store timestamps consistently and display them in the correct local timezone.
+- Preserve order-item product names, prices, and other purchase details as order snapshots so old orders remain accurate if a product changes later.
+- Use database transactions for order placement, stock updates, and payment-related operations.
+- Enforce unique constraints for fields such as email, SKU, and transaction identifiers where appropriate.
+- Do not store raw card details or payment passwords.
+
+============================================================
+9. BANGLADESH-SPECIFIC REQUIREMENTS
+============================================================
+
+- Support Bangla and English
+- Use BDT (৳) as the default currency
+- Support Cash on Delivery
+- Support bKash, Nagad, Rocket, and card payments through suitable payment gateways
+- Support Bangladesh phone number validation (+880)
+- Support district, city, area, and detailed delivery addresses
+- Configure delivery charges by location
+- Integrate local courier services where API access is available
+- Display clear delivery estimates and charges
+- Configure applicable VAT and taxes
+- Provide clear return, refund, privacy, and terms policies
+- Review applicable Bangladesh e-commerce, consumer-protection, privacy, tax, and payment requirements before launch
+
+============================================================
+10. DEVELOPMENT PRIORITIES
+============================================================
+
+PHASE 1 — MINIMUM VIABLE PRODUCT (MVP)
+Essential features required to launch:
+- Customer registration and login
+- Homepage
+- Product categories
+- Product listing and details
+- Product search and basic filters
+- Shopping cart
+- Checkout
+- Cash on Delivery
+- Order confirmation
+- Customer order history
+- Basic admin dashboard
+- Product management
+- Category management
+- Order management
+- Basic inventory management
+- Responsive design
+- Essential security protections
+- Privacy, terms, shipping, and return policies
+
+PHASE 2 — PROFESSIONAL E-COMMERCE SYSTEM
+- Online payment gateway
+- Courier integration
+- Advanced inventory management
+- Coupons and discounts
+- Wishlist
+- Product reviews and ratings
+- Customer dashboard improvements
+- Payment and refund management
+- Sales reports and analytics
+- Staff roles and permissions
+- Email or SMS notifications
+- SEO improvements
+
+PHASE 3 — ADVANCED FEATURES
+- AI chatbot
+- AI product recommendations
+- Abandoned-cart recovery
+- Loyalty points
+- Affiliate system
+- Advanced analytics
+- Multi-vendor support
+- Product comparison
+- Automation and scheduled campaigns
+- Multi-language and multi-currency support
+
+============================================================
+11. GENERAL QUALITY REQUIREMENTS
+============================================================
+
+- The website must work on desktop, tablet, and mobile.
+- Customer and admin interfaces must be easy to use.
+- All forms must validate data on both client and server sides.
+- Prices, discounts, delivery charges, and totals must be calculated and verified on the server.
+- Stock must be checked again when an order is placed.
+- Customers must not access other customers' private information or orders.
+- Staff must only access features allowed by their assigned permissions.
+- Payment callbacks and webhooks must be authenticated and verified.
+- Important actions must be logged.
+- The website must provide clear success, warning, and error messages.
+- Backups and recovery procedures must be tested.
+- Test order placement, payment failure, cancellation, refund, stock changes, and delivery updates before launch.
+
+============================================================
+END OF REQUIREMENTS
+============================================================

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello Monday — Customize Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Belleza&family=Gelasio:wght@400&family=Mr+De+Haviland&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #fdfbf7;
+      --bg-blush: #f4f0eb;
+      --border-blush: #e8e2da;
+      --burgundy: #681a1d;
+      --oxblood: #6c3234;
+      --cream: #eee5d9;
+      --cream-field: #f6ece3;
+      --border-field: #c4b5ac;
+      --ink: #20201c;
+      --muted: #8c8981;
+      --muted-press: #a29f97;
+      --stone: #aaa79d;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Arimo', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Top App Bar */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      padding: 0 40px;
+      border-bottom: 1px solid var(--border-blush);
+      background-color: var(--bg-paper);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .wordmark {
+      font-family: 'Mr De Haviland', cursive;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 12px 0;
+      transition: color 150ms ease;
+    }
+
+    .nav-link.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 1px;
+      background-color: var(--ink);
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-field);
+      padding: 4px 0;
+      width: 190px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 12px;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      color: var(--ink);
+      position: relative;
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bag-count {
+      font-size: 12px;
+      color: var(--ink);
+      margin-left: 4px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 36px 40px 56px;
+      display: grid;
+      grid-template-columns: 1fr 420px 320px;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Column 1: Piece Preview */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.4;
+      background-color: var(--bg-blush);
+      border: 1px solid var(--border-blush);
+      overflow: hidden;
+    }
+
+    .preview-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 250ms ease;
+    }
+
+    .preview-stage:hover img {
+      transform: scale(1.02);
+    }
+
+    .engraving-overlay {
+      position: absolute;
+      left: 20px;
+      bottom: 20px;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-blush);
+      padding: 12px 18px;
+      min-width: 160px;
+    }
+
+    .engraving-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .engraving-preview-text {
+      font-family: 'Belleza', sans-serif;
+      font-size: 24px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .engraving-preview-text.font-gelasio {
+      font-family: 'Gelasio', serif;
+    }
+
+    .engraving-preview-text.font-script {
+      font-family: 'Mr De Haviland', cursive;
+      font-size: 30px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .thumb-btn {
+      border: 1px solid var(--border-blush);
+      background-color: var(--bg-blush);
+      padding: 0;
+      text-align: left;
+      transition: border-color 150ms ease;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--burgundy);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-name {
+      display: block;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Column 2: Customizer Controls */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .piece-header {
+      border-bottom: 1px solid var(--border-blush);
+      padding-bottom: 16px;
+    }
+
+    .piece-category {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .piece-title {
+      font-family: 'Belleza', sans-serif;
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 400;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-label span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .option-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .option-btn {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-blush);
+      background-color: var(--bg-paper);
+      font-size: 12px;
+      color: var(--ink);
+      text-align: center;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .option-btn:hover {
+      background-color: var(--bg-blush);
+    }
+
+    .option-btn.selected {
+      background-color: var(--bg-blush);
+      border-color: var(--burgundy);
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    .text-input {
+      height: 42px;
+      padding: 0 12px;
+      background-color: var(--cream-field);
+      border: 1px solid var(--border-field);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      width: 100%;
+    }
+
+    .text-input:focus {
+      border-color: var(--burgundy);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .btn-primary {
+      height: 44px;
+      background-color: var(--burgundy);
+      color: var(--cream);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--burgundy);
+      transition: background-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--oxblood);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      background-color: var(--bg-blush);
+      color: var(--ink);
+      font-size: 12px;
+      border: 1px solid var(--border-blush);
+      transition: border-color 150ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+    }
+
+    /* Column 3: Studio Queue & Specs */
+    .sidebar-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel-card {
+      background-color: var(--bg-blush);
+      border: 1px solid var(--border-blush);
+      padding: 20px;
+    }
+
+    .panel-heading {
+      font-family: 'Belleza', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      margin: 0 0 14px 0;
+      color: var(--ink);
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-blush);
+    }
+
+    .queue-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .queue-piece {
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .queue-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .queue-status {
+      font-size: 11px;
+      color: var(--burgundy);
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .spec-row dt {
+      color: var(--muted);
+    }
+
+    .spec-row dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .status-banner {
+      font-size: 12px;
+      color: var(--oxblood);
+      min-height: 18px;
+    }
+
+    @media (max-width: 1140px) {
+      .workspace {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sidebar-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-header {
+        padding: 0 18px;
+      }
+      .nav-links, .search-box {
+        display: none;
+      }
+      .workspace {
+        padding: 20px 18px 40px;
+        grid-template-columns: 1fr;
+      }
+      .sidebar-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-left">
+      <a href="#" class="wordmark">hello monday</a>
+      <nav class="nav-links" aria-label="Studio navigation">
+        <a href="#" class="nav-link">Catalog</a>
+        <a href="#" class="nav-link active" aria-current="page">Customize</a>
+        <a href="#" class="nav-link">Orders</a>
+        <a href="#" class="nav-link">Subscriptions</a>
+        <a href="#" class="nav-link">Saved (3)</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" />
+        </svg>
+        <input type="search" placeholder="Search pieces..." aria-label="Search pieces" />
+      </div>
+
+      <button type="button" class="icon-btn" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l1 12H5L6 8z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span class="bag-count" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Live Piece Preview -->
+    <section class="preview-panel" aria-label="Piece preview">
+      <div class="preview-stage">
+        <img
+          id="mainPreviewImg"
+          data-img="1"
+          src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/0.jpg"
+          alt="The Initial Pendant on a looped silver chain resting on cream fabric in soft daylight"
+        />
+        <div class="engraving-overlay">
+          <div class="engraving-label">Live Engraving</div>
+          <div class="engraving-preview-text" id="engravingPreview">M.H.</div>
+        </div>
+      </div>
+
+      <div class="thumb-strip" role="listbox" aria-label="Select piece to customize">
+        <button
+          type="button"
+          class="thumb-btn active"
+          data-title="The Initial Pendant"
+          data-category="Personalized Necklace"
+          data-img-src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/0.jpg"
+          data-img-alt="The Initial Pendant on a looped silver chain resting on cream fabric in soft daylight"
+        >
+          <img data-img="1" src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/1.jpg" alt="The Initial Pendant" />
+          <span class="thumb-name">Initial Pendant</span>
+        </button>
+
+        <button
+          type="button"
+          class="thumb-btn"
+          data-title="Bestseller Hoop Charm Earrings"
+          data-category="Personalized Earrings"
+          data-img-src="https://picsum.photos/seed/gold-hoop-charm-earrings-da8af4/640/704"
+          data-img-alt="Pair of gold hoops with tiny round charms hanging over a striped cushion"
+        >
+          <img data-img="1" src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/2.jpg" alt="Bestseller Hoop Charm Earrings" />
+          <span class="thumb-name">Hoop Charm</span>
+        </button>
+
+        <button
+          type="button"
+          class="thumb-btn"
+          data-title="Personalized Charm Locket"
+          data-category="Custom Necklace"
+          data-img-src="https://picsum.photos/seed/gold-heart-locket-rope-da8af4/640/704"
+          data-img-alt="Gold heart-shaped locket on a silver rope coiled on a round wooden dish"
+        >
+          <img data-img="1" src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/3.jpg" alt="Personalized Charm Locket" />
+          <span class="thumb-name">Charm Locket</span>
+        </button>
+
+        <button
+          type="button"
+          class="thumb-btn"
+          data-title="Bestseller Solitaire Ring"
+          data-category="Personalized Rings"
+          data-img-src="https://picsum.photos/seed/gold-solitaire-pearl-ring-da8af4/640/704"
+          data-img-alt="Two slender gold rings on folded cream linen, one with a tiny pearl"
+        >
+          <img data-img="1" src="https://tryjuice.ai/api/photos/1f25957f-8579-45dd-a60f-9217967ca3d0/4.jpg" alt="Bestseller Solitaire Ring" />
+          <span class="thumb-name">Solitaire Ring</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Center: Customizer Form -->
+    <section class="controls-panel" aria-label="Customization controls">
+      <div class="piece-header">
+        <div class="piece-category" id="pieceCategory">Personalized Necklace</div>
+        <h1 class="piece-title" id="pieceTitle">The Initial Pendant</h1>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Metal Finish <span id="metalValue">14k Yellow Gold</span></div>
+        <div class="option-grid" data-group="metal">
+          <button type="button" class="option-btn selected" data-val="14k Yellow Gold">14k Gold</button>
+          <button type="button" class="option-btn" data-val="Sterling Silver">Silver</button>
+          <button type="button" class="option-btn" data-val="14k Rose Gold">Rose Gold</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Chain Length <span id="chainValue">18"</span></div>
+        <div class="option-grid" data-group="chain">
+          <button type="button" class="option-btn" data-val='16"'>16"</button>
+          <button type="button" class="option-btn selected" data-val='18"'>18"</button>
+          <button type="button" class="option-btn" data-val='20"'>20"</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="engravingInput">Engraving Text <span>Max 8 characters</span></label>
+        <input id="engravingInput" class="text-input" type="text" maxlength="8" value="M.H." placeholder="Enter initials or date" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Engraving Font</div>
+        <div class="option-grid" data-group="font">
+          <button type="button" class="option-btn selected" data-font="belleza">Belleza</button>
+          <button type="button" class="option-btn" data-font="gelasio">Gelasio</button>
+          <button type="button" class="option-btn" data-font="script">Script</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">Gift Packaging</div>
+        <div class="option-grid two-col" data-group="packaging">
+          <button type="button" class="option-btn selected" data-val="Burgundy Velvet Box">Burgundy Velvet Box</button>
+          <button type="button" class="option-btn" data-val="Cream Linen Pouch">Cream Linen Pouch</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="addToBagBtn">Add to Bag</button>
+        <button type="button" class="btn-secondary" id="saveDraftBtn">Save Draft</button>
+      </div>
+      <div class="status-banner" id="statusBanner" aria-live="polite"></div>
+    </section>
+
+    <!-- Right: Studio Queue & Specs -->
+    <aside class="sidebar-panel" aria-label="Studio queue and specifications">
+      <div class="panel-card">
+        <h2 class="panel-heading">Recent Customizations</h2>
+        <ul class="queue-list" id="queueList">
+          <li class="queue-item">
+            <div>
+              <div class="queue-piece">The Initial Pendant</div>
+              <div class="queue-meta">"J.H." · 14k Gold · 18"</div>
+            </div>
+            <span class="queue-status">In Production</span>
+          </li>
+          <li class="queue-item">
+            <div>
+              <div class="queue-piece">Personalized Charm Locket</div>
+              <div class="queue-meta">"10.14.24" · Silver · 20"</div>
+            </div>
+            <span class="queue-status">Engraving</span>
+          </li>
+          <li class="queue-item">
+            <div>
+              <div class="queue-piece">Bestseller Solitaire Ring</div>
+              <div class="queue-meta">"Forever" · Rose Gold</div>
+            </div>
+            <span class="queue-status">Ready to Ship</span>
+          </li>
+          <li class="queue-item">
+            <div>
+              <div class="queue-piece">Hoop Charm Earrings</div>
+              <div class="queue-meta">"A &amp; M" · 14k Gold</div>
+            </div>
+            <span class="queue-status">Draft</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-heading">Piece Specifications</h2>
+        <dl class="spec-list">
+          <div class="spec-row">
+            <dt>Studio Lead Time</dt>
+            <dd>3–5 business days</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Hallmark</dt>
+            <dd>14k Stamped</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Gift Note</dt>
+            <dd>Handwritten card included</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const thumbBtns = document.querySelectorAll('.thumb-btn');
+      const mainImg = document.getElementById('mainPreviewImg');
+      const pieceTitle = document.getElementById('pieceTitle');
+      const pieceCategory = document.getElementById('pieceCategory');
+      const engravingInput = document.getElementById('engravingInput');
+      const engravingPreview = document.getElementById('engravingPreview');
+      const bagCount = document.getElementById('bagCount');
+      const statusBanner = document.getElementById('statusBanner');
+      const queueList = document.getElementById('queueList');
+
+      let bagItems = 0;
+
+      thumbBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          thumbBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mainImg.src = btn.dataset.imgSrc;
+          mainImg.alt = btn.dataset.imgAlt;
+          pieceTitle.textContent = btn.dataset.title;
+          pieceCategory.textContent = btn.dataset.category;
+          statusBanner.textContent = '';
+        });
+      });
+
+      document.querySelectorAll('.option-grid').forEach(grid => {
+        const group = grid.dataset.group;
+        grid.querySelectorAll('.option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            grid.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            if (group === 'metal') {
+              document.getElementById('metalValue').textContent = btn.dataset.val;
+            } else if (group === 'chain') {
+              document.getElementById('chainValue').textContent = btn.dataset.val;
+            } else if (group === 'font') {
+              engravingPreview.className = 'engraving-preview-text';
+              if (btn.dataset.font === 'gelasio') engravingPreview.classList.add('font-gelasio');
+              if (btn.dataset.font === 'script') engravingPreview.classList.add('font-script');
+            }
+          });
+        });
+      });
+
+      engravingInput.addEventListener('input', () => {
+        engravingPreview.textContent = engravingInput.value.trim() || '—';
+      });
+
+      document.getElementById('addToBagBtn').addEventListener('click', () => {
+        bagItems += 1;
+        bagCount.textContent = bagItems;
+        statusBanner.textContent = `${pieceTitle.textContent} added to bag.`;
+      });
+
+      document.getElementById('saveDraftBtn').addEventListener('click', () => {
+        const text = engravingInput.value.trim() || 'Custom';
+        const metal = document.getElementById('metalValue').textContent;
+        const li = document.createElement('li');
+        li.className = 'queue-item';
+        li.innerHTML = `
+          <div>
+            <div class="queue-piece">${pieceTitle.textContent}</div>
+            <div class="queue-meta">"${text}" · ${metal}</div>
+          </div>
+          <span class="queue-status">Draft</span>
+        `;
+        queueList.prepend(li);
+        statusBanner.textContent = 'Saved to Recent Customizations.';
+      });
+    })();
+  </script>
+</body>
+</html>

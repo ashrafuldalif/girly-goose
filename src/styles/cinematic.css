@@ -1,0 +1,173 @@
+/* ==========================================================================
+   GIRLY GOOSE — Catalogue finish layer
+   Loaded last on the storefront. Refines the Maison Catalogue system:
+   a paper topbar, editorial type, restrained button shine, flat cards,
+   hairline panels and quiet motion. Admin CSS is untouched.
+   ========================================================================== */
+
+/* ---------- 1. Editorial type ---------- */
+.rm-display-xl { font-weight: 400; letter-spacing: -0.015em; }
+.rm-display-l, .rm-heading-m { letter-spacing: -0.01em; }
+.rm-eyebrow { letter-spacing: 0.16em; }
+.rm-label { letter-spacing: 0.12em; }
+.rm-body { color: var(--text-secondary); }
+/* vertical rhythm must not wipe the container's side gutters */
+.rm-section.rm-container { padding-left: var(--space-40); padding-right: var(--space-40); }
+@media (max-width: 1023px) { .rm-section.rm-container { padding-left: var(--space-28); padding-right: var(--space-28); } }
+@media (max-width: 767px) { .rm-section.rm-container { padding-left: var(--space-24); padding-right: var(--space-24); } }
+
+/* ---------- 2. Announcement hairline ---------- */
+.rm-announce {
+  background: var(--surface-base);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px var(--space-32);
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: var(--space-12);
+  text-align: center;
+  font: 500 9.5px/15px var(--font-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  position: relative; z-index: 121;
+}
+.rm-announce em { font-style: normal; color: var(--accent-precious); }
+.rm-announce__item + .rm-announce__item::before { content: "·"; margin-right: var(--space-12); color: var(--text-muted); }
+@media (max-width: 767px) {
+  .rm-announce {
+    display: grid; padding: 8px var(--space-16); text-align: center;
+    font-size: 9px; letter-spacing: 0.14em;
+  }
+  .rm-announce__item {
+    grid-area: 1 / 1; opacity: 0; visibility: hidden;
+    transition: opacity 450ms var(--ease), visibility 0s 450ms;
+  }
+  .rm-announce__item + .rm-announce__item::before { content: none; }
+  .rm-announce__item[data-active] { opacity: 1; visibility: visible; transition: opacity 450ms var(--ease); }
+}
+
+/* ---------- 3. Catalogue topbar ---------- */
+.rm-header { padding: 0 var(--space-40); gap: var(--space-24); }
+.rm-header__left { flex: 1 1 auto; gap: clamp(16px, 2vw, 32px); }
+.rm-header__left > .rm-wordmark { font-size: 25px; letter-spacing: 0.2em; }
+.rm-header__actions { flex: none; gap: var(--space-6); }
+.rm-header__actions .rm-icon { width: 40px; height: 40px; }
+.rm-nav { gap: clamp(14px, 1.4vw, 24px); }
+.rm-nav a { font: 400 13px/20px var(--font-body); letter-spacing: 0.02em; }
+.rm-nav a::after { bottom: -6px; }
+
+/* search: catalogue field, opens the overlay */
+.rm-header__search {
+  display: inline-flex; align-items: center; gap: 10px;
+  width: 208px; height: 38px; margin-right: var(--space-8); padding: 0 12px;
+  background: transparent; border: 1px solid var(--border-subtle); border-radius: var(--radius);
+  color: var(--text-muted); font: 400 13px/18px var(--font-body);
+  cursor: pointer; text-align: left;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.rm-header__search .rm-glyph { width: 15px; height: 15px; flex: none; }
+.rm-header__search:hover { border-color: var(--border-strong); color: var(--text-secondary); }
+.rm-header__search-icon { display: none; }
+.rm-header__currency {
+  padding: 0 10px 0 4px; margin-right: var(--space-4);
+  font: 400 11px/16px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); white-space: nowrap;
+}
+@media (max-width: 1279px) {
+  .rm-header__search { display: none; }
+  .rm-header__search-icon { display: inline-flex; }
+}
+@media (max-width: 767px) {
+  .rm-header__currency { display: none; }
+  .rm-header { padding: 0 var(--space-24); }
+  .rm-header__left > .rm-wordmark { font-size: 22px; letter-spacing: 0.16em; }
+  .rm-header__actions .rm-icon { width: 38px; height: 38px; }
+  .rm-header__actions [aria-label^="Switch to "] { display: none; }
+}
+@media (max-width: 479px) {
+  .rm-header { padding: 0 var(--space-16); }
+  .rm-header__left > .rm-wordmark { font-size: 20px; letter-spacing: 0.14em; }
+  .rm-header__actions .rm-icon { width: 36px; height: 36px; }
+}
+
+/* ---------- 4. Buttons — flat ink with a whisper of shine ---------- */
+.rm-btn { overflow: hidden; border-radius: var(--radius); }
+.rm-btn:not(.rm-card__quick) { position: relative; }
+/* the card quick-view must stay pinned inside the product frame */
+.rm-card .rm-card__quick { position: absolute; left: 0; right: 0; bottom: var(--space-16); width: fit-content; margin-inline: auto; }
+.rm-btn--primary::after {
+  content: ""; position: absolute; top: 0; left: -60%; width: 42%; height: 100%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  opacity: 0;
+}
+.rm-btn--primary:hover:not(:disabled)::after { opacity: 1; animation: rm-shine 0.8s var(--ease); }
+@keyframes rm-shine { from { left: -60%; } to { left: 130%; } }
+.rm-btn--secondary { border-color: var(--border-strong); }
+.rm-atelier-page .rm-btn--primary::after { display: none; }
+.rm-atelier-page .rm-btn { min-height: 46px; }
+
+/* ---------- 5. Cards — catalogue frames, no lift ---------- */
+.rm-card { transition: none; }
+.rm-card__media { border-radius: 0; border-color: transparent; transition: border-color 260ms var(--ease); }
+.rm-card:hover .rm-card__media, .rm-card:focus-within .rm-card__media { border-color: var(--text-primary); box-shadow: none; }
+.rm-card__media .rm-media__alt { transition: opacity 500ms var(--ease); }
+.rm-card__name { letter-spacing: 0; }
+.rm-card__quick { border-radius: var(--radius); box-shadow: none; }
+.rm-card--compact .rm-card__wish { top: 4px; right: 4px; }
+
+/* ---------- 6. Commerce panels — hairlines, no glass ---------- */
+.rm-toolbar { border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; background: none; }
+.rm-cart__summary, .rm-order-card, .rm-confirm-steps, .rm-testimonial, .rm-newsletter,
+.rm-editorial:not(.rm-editorial--full) { border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+.rm-cart__summary { background: var(--surface-base); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.rm-cart__summary > h2 { font: 400 22px/30px var(--font-display); }
+.rm-order-card { background: var(--surface-base); }
+.rm-newsletter { background: var(--surface-editorial); }
+.rm-testimonial { background: var(--surface-editorial); }
+
+/* ---------- 7. Inputs — hairline focus, no glow ---------- */
+.rm-input:focus, .rm-textarea:focus, .rm-select:focus, .rm-field__input:focus,
+.rm-field[data-state="focus"] .rm-field__input { border-color: var(--border-strong); box-shadow: none; }
+
+/* ---------- 8. Footer ---------- */
+.rm-footer { background: var(--surface-base); border-top: 1px solid var(--border-subtle); }
+.rm-footer::before { display: none; }
+.rm-footer__brand .rm-wordmark { font-size: 28px; letter-spacing: 0.22em; }
+.rm-footer__col h3, .rm-footer__legal h3 { margin: 0 0 var(--space-4); font: 700 10px/16px var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+.rm-footer__col a { font-size: 13px; line-height: 21px; }
+.rm-footer__legal { font-size: 11px; line-height: 18px; }
+.rm-footer__legal-row { color: var(--text-muted); }
+
+/* ---------- 9. Marquee — feathered edges ---------- */
+.rm-marquee {
+  border-color: var(--border-subtle);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* ---------- 10. Hero deep veils (unchanged photos, quieter type) ---------- */
+.rm-editorial--full::after,
+.rm-banner-strip::after {
+  background: linear-gradient(0deg, rgba(16, 15, 13, 0.7), rgba(16, 15, 13, 0.08) 70%);
+}
+
+/* ---------- 11. Atelier PDP finish ---------- */
+.rm-atelier-page .rm-pdp__stock { color: var(--accent-precious); letter-spacing: 0.02em; }
+.rm-atelier-page .rm-display-l { letter-spacing: -0.008em; }
+.rm-atelier-page .rm-atelier-signature {
+  margin: calc(var(--space-8) * -1) 0 0;
+  font: 400 42px/1 var(--font-script);
+  color: var(--accent-precious);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+.rm-atelier-page .rm-atelier-signature + * { margin-top: var(--space-8); }
+.rm-atelier-page .rm-pdp__actions .rm-btn { border-radius: 0; }
+.rm-atelier-page .rm-pdp__thumbs .rm-thumb { border-radius: 0; }
+
+/* ---------- 12. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rm-btn--primary:hover:not(:disabled)::after { animation: none; opacity: 0; }
+  .rm-btn--primary:hover:not(:disabled),
+  .rm-btn--secondary:hover:not(:disabled) { transform: none; }
+  .rm-card__media, .rm-card__media .rm-media__alt { transition: none; }
+}

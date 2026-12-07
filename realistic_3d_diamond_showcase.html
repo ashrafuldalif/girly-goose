@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE — Interactive 3D Diamond Showcase</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Import Map for Three.js r168 (Supports Physical Dispersion & Post-Processing) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body class="m-0 p-0 overflow-hidden bg-[#050608] text-slate-100 font-sans antialiased select-none">
+
+    <!-- Full-Viewport Canvas Container with Subtle Luxury Vignette -->
+    <div id="canvas-container" class="fixed inset-0 w-screen h-screen z-0" style="background: radial-gradient(circle at 50% 45%, #161922 0%, #090a0f 55%, #030406 100%);"></div>
+
+    <!-- Subtle Ambient Dust / Bokeh Overlay (CSS-only visual polish) -->
+    <div class="pointer-events-none fixed inset-0 z-10 opacity-30 mix-blend-screen" style="background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.08) 0%, transparent 60%);"></div>
+
+    <!-- Top-Left Brand & Gemological Specification Header -->
+    <header class="fixed top-4 left-4 sm:top-8 sm:left-8 z-20 pointer-events-none max-w-[calc(100vw-2rem)]">
+        <div class="backdrop-blur-md bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-6 shadow-2xl">
+            <div class="flex items-center gap-2.5 mb-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+                <p class="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-amber-200/80 font-medium">Haute Joaillerie • Optical Lab</p>
+            </div>
+            <h1 id="gem-title" class="font-serif text-2xl sm:text-4xl font-normal tracking-wide text-white leading-tight">
+                Round Brilliant Solitaire
+            </h1>
+            <p id="gem-subtitle" class="text-xs sm:text-sm text-slate-400 font-light mt-1">
+                2.50 Carat • Color D (Flawless) • Triple Excellent
+            </p>
+
+            <!-- Optical & Gemological Spec Pills -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-4 pt-3.5 border-t border-white/10 text-left">
+                <div>
+                    <span class="block text-[9px] uppercase tracking-widest text-slate-500">Refractive Index</span>
+                    <span class="text-xs sm:text-sm font-medium text-slate-200">2.417 <span class="text-[10px] text-slate-400">nD</span></span>
+                </div>
+                <div>
+                    <span class="block text-[9px] uppercase tracking-widest text-slate-500">Facet Count</span>
+                    <span id="spec-facets" class="text-xs sm:text-sm font-medium text-slate-200">58 Facets</span>
+                </div>
+                <div>
+                    <span class="block text-[9px] uppercase tracking-widest text-slate-500">Dispersion</span>
+                    <span id="spec-dispersion" class="text-xs sm:text-sm font-medium text-amber-200/90">0.044 BG</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bottom-Left Camera Presets & Quick Actions -->
+    <div class="fixed bottom-4 left-4 sm:bottom-8 sm:left-8 z-20 flex flex-wrap items-center gap-2">
+        <div class="backdrop-blur-md bg-white/[0.04] border border-white/10 rounded-full p-1.5 flex items-center gap-1 shadow-xl">
+            <button data-view="hero" class="view-btn active px-3.5 py-2 rounded-full text-xs font-medium transition-all bg-white/15 text-white shadow-sm">
+                Hero 3/4
+            </button>
+            <button data-view="table" class="view-btn px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                Table (Top)
+            </button>
+            <button data-view="profile" class="view-btn px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                Profile
+            </button>
+            <button data-view="pavilion" class="view-btn px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                Pavilion
+            </button>
+        </div>
+
+        <button id="toggle-spin-btn" class="backdrop-blur-md bg-white/[0.04] hover:bg-white/10 border border-white/10 rounded-full px-4 py-2.5 text-xs font-medium text-slate-200 flex items-center gap-2 transition-all shadow-xl" title="Toggle Auto-Rotation">
+            <span id="spin-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            <span id="spin-label">Auto-Spin</span>
+        </button>
+
+        <button id="toggle-grid-btn" class="backdrop-blur-md bg-white/[0.04] hover:bg-white/10 border border-white/10 rounded-full px-4 py-2.5 text-xs font-medium text-slate-200 flex items-center gap-2 transition-all shadow-xl" title="Toggle Optical Refraction Backdrop Grid">
+            <span id="grid-indicator" class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+            <span id="grid-label">Optical Grid</span>
+        </button>
+    </div>
+
+    <!-- Right-Side Collapsible Luxury Customizer Panel -->
+    <aside class="fixed top-4 right-4 sm:top-8 sm:right-8 z-30 flex flex-col items-end">
+        <!-- Toggle Button -->
+        <button id="panel-toggle-btn" class="backdrop-blur-md bg-white/[0.06] hover:bg-white/15 border border-white/15 rounded-full px-4 py-2.5 text-xs font-medium tracking-wider uppercase text-white flex items-center gap-2.5 shadow-2xl transition-all mb-2.5">
+            <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 12L4 9l8-6z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h16M8.5 3l-1 6 4.5 12 4.5-12-1-6" />
+            </svg>
+            <span id="panel-toggle-text">Atelier Controls</span>
+        </button>
+
+        <!-- Control Drawer -->
+        <div id="controls-panel" class="w-[calc(100vw-2rem)] sm:w-80 max-h-[calc(100vh-7rem)] overflow-y-auto backdrop-blur-xl bg-[#0b0d13]/85 border border-white/12 rounded-2xl p-5 shadow-[0_25px_60px_rgba(0,0,0,0.85)] transition-all duration-300 origin-top-right">
+            
+            <!-- 1. Cut Style Selection -->
+            <div class="mb-5">
+                <div class="flex justify-between items-center mb-2.5">
+                    <label class="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-medium">Diamond Cut</label>
+                    <span id="cut-badge" class="text-[11px] text-amber-200/90 font-serif italic">Tolkowsky Ideal</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-cut="round" class="cut-btn active py-2.5 px-3 rounded-xl border border-amber-300/50 bg-amber-300/10 text-white text-xs font-medium text-left transition-all flex items-center justify-between">
+                        <span>Round Brilliant</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                    </button>
+                    <button data-cut="princess" class="cut-btn py-2.5 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium text-left transition-all flex items-center justify-between">
+                        <span>Princess</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+                    </button>
+                    <button data-cut="emerald" class="cut-btn py-2.5 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium text-left transition-all flex items-center justify-between">
+                        <span>Emerald Step</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+                    </button>
+                    <button data-cut="cushion" class="cut-btn py-2.5 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium text-left transition-all flex items-center justify-between">
+                        <span>Cushion</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Diamond Color / Grade -->
+            <div class="mb-5 pt-4 border-t border-white/10">
+                <div class="flex justify-between items-center mb-2.5">
+                    <label class="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-medium">Color Grade</label>
+                    <span id="color-name-label" class="text-xs text-slate-200 font-medium">D — Colorless</span>
+                </div>
+                <div class="grid grid-cols-5 gap-2">
+                    <button data-color="d_white" title="D — Colorless" class="color-btn active group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-amber-300/60 bg-white/10 transition-all">
+                        <span class="w-7 h-7 rounded-full border border-white/40 shadow-inner" style="background: radial-gradient(circle at 30% 30%, #ffffff, #dbeafe 70%, #93c5fd);"></span>
+                        <span class="text-[10px] font-medium text-white">D</span>
+                    </button>
+                    <button data-color="fancy_yellow" title="Fancy Vivid Yellow" class="color-btn group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/10 transition-all">
+                        <span class="w-7 h-7 rounded-full border border-white/30 shadow-inner" style="background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 70%, #ca8a04);"></span>
+                        <span class="text-[10px] font-medium text-slate-300">Yellow</span>
+                    </button>
+                    <button data-color="fancy_pink" title="Fancy Intense Pink" class="color-btn group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/10 transition-all">
+                        <span class="w-7 h-7 rounded-full border border-white/30 shadow-inner" style="background: radial-gradient(circle at 30% 30%, #fce7f3, #f472b6 70%, #db2777);"></span>
+                        <span class="text-[10px] font-medium text-slate-300">Pink</span>
+                    </button>
+                    <button data-color="fancy_blue" title="Fancy Deep Blue" class="color-btn group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/10 transition-all">
+                        <span class="w-7 h-7 rounded-full border border-white/30 shadow-inner" style="background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 70%, #0284c7);"></span>
+                        <span class="text-[10px] font-medium text-slate-300">Blue</span>
+                    </button>
+                    <button data-color="emerald_green" title="Fancy Vivid Green" class="color-btn group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/10 transition-all">
+                        <span class="w-7 h-7 rounded-full border border-white/30 shadow-inner" style="background: radial-gradient(circle at 30% 30%, #d1fae5, #34d399 70%, #059669);"></span>
+                        <span class="text-[10px] font-medium text-slate-300">Green</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Lighting Studio Environment -->
+            <div class="mb-5 pt-4 border-t border-white/10">
+                <label class="block text-[11px] uppercase tracking-[0.18em] text-slate-400 font-medium mb-2.5">Lighting Studio</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-studio="jewelry_box" class="studio-btn active py-2 px-3 rounded-xl border border-amber-300/50 bg-amber-300/10 text-white text-xs font-medium transition-all text-left">
+                        Jewelry Softbox
+                    </button>
+                    <button data-studio="candlelight" class="studio-btn py-2 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium transition-all text-left">
+                        Warm Candlelight
+                    </button>
+                    <button data-studio="daylight" class="studio-btn py-2 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium transition-all text-left">
+                        Cool Daylight
+                    </button>
+                    <button data-studio="prism" class="studio-btn py-2 px-3 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300 text-xs font-medium transition-all text-left">
+                        Rainbow Prism
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Optical & Post-Processing Sliders -->
+            <div class="space-y-4 pt-4 border-t border-white/10">
+                <!-- Dispersion (Fire) -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-300">Spectral Dispersion (Fire)</span>
+                        <span id="dispersion-val" class="text-amber-200 font-mono">1.20</span>
+                    </div>
+                    <input id="dispersion-slider" type="range" min="0" max="2.5" step="0.05" value="1.20" class="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-amber-300">
+                </div>
+
+                <!-- Sparkle Bloom -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-300">Scintillation Sparkle</span>
+                        <span id="bloom-val" class="text-amber-200 font-mono">0.48</span>
+                    </div>
+                    <input id="bloom-slider" type="range" min="0" max="1.2" step="0.02" value="0.48" class="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-amber-300">
+                </div>
+
+                <!-- Rotation Speed -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-300">Turntable Speed</span>
+                        <span id="speed-val" class="text-amber-200 font-mono">0.6x</span>
+                    </div>
+                    <input id="speed-slider" type="range" min="0" max="3.0" step="0.1" value="0.6" class="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-amber-300">
+                </div>
+
+                <!-- Optical Clarity / Transmission -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-300">See-Through Clarity</span>
+                        <span id="clarity-val" class="text-amber-200 font-mono">100%</span>
+                    </div>
+                    <input id="clarity-slider" type="range" min="0.55" max="1.0" step="0.01" value="1.0" class="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-amber-300">
+                </div>
+            </div>
+
+            <!-- Interaction Hint -->
+            <p class="mt-5 pt-3 border-t border-white/10 text-[11px] text-slate-400 text-center leading-relaxed">
+                Drag to orbit • Scroll / Pinch to inspect facets
+            </p>
+        </div>
+    </aside>
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="fixed inset-0 z-50 bg-[#050608] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="w-10 h-10 border-2 border-amber-200/20 border-t-amber-300 rounded-full animate-spin mb-4"></div>
+        <p class="font-serif text-lg tracking-widest text-amber-100/90 uppercase">Cutting & Polishing Facets...</p>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+        /**
+         * ============================================================================
+         * 1. APPLICATION STATE & GEMOLOGICAL PRESETS
+         * ============================================================================
+         */
+        const STATE = {
+            cut: 'round',
+            colorKey: 'd_white',
+            studio: 'jewelry_box',
+            dispersion: 1.20,
+            bloomStrength: 0.48,
+            transmission: 1.0,
+            showOpticalGrid: true,
+            autoRotate: true,
+            rotateSpeed: 0.6,
+            panelOpen: true
+        };
+
+        const COLOR_PRESETS = {
+            d_white: {
+                name: 'D — Colorless',
+                subtitle: '2.50 Carat • Color D (Flawless) • Triple Excellent',
+                color: new THREE.Color(0xffffff),
+                attenuationColor: new THREE.Color(0xf8fbff),
+                attenuationDistance: 6.5,
+                dispersionScale: 1.0
+            },
+            fancy_yellow: {
+                name: 'Fancy Vivid Yellow',
+                subtitle: '2.62 Carat • Fancy Vivid Yellow • VS1 Clarity',
+                color: new THREE.Color(0xfff099),
+                attenuationColor: new THREE.Color(0xffca28),
+                attenuationDistance: 2.6,
+                dispersionScale: 0.85
+            },
+            fancy_pink: {
+                name: 'Fancy Intense Pink',
+                subtitle: '2.15 Carat • Argyle Intense Pink • VVS2 Clarity',
+                color: new THREE.Color(0xffcce6),
+                attenuationColor: new THREE.Color(0xf43f5e),
+                attenuationDistance: 2.8,
+                dispersionScale: 0.9
+            },
+            fancy_blue: {
+                name: 'Fancy Deep Blue',
+                subtitle: '2.40 Carat • Type IIb Hope Blue • VVS1 Clarity',
+                color: new THREE.Color(0xbbe4ff),
+                attenuationColor: new THREE.Color(0x0ea5e9),
+                attenuationDistance: 2.7,
+                dispersionScale: 0.95
+            },
+            emerald_green: {
+                name: 'Fancy Vivid Green',
+                subtitle: '2.30 Carat • Natural Vivid Green • VS2 Clarity',
+                color: new THREE.Color(0xa7f3d0),
+                attenuationColor: new THREE.Color(0x10b981),
+                attenuationDistance: 2.6,
+                dispersionScale: 0.85
+            }
+        };
+
+        const CUT_METADATA = {
+            round: {
+                title: 'Round Brilliant Solitaire',
+                badge: 'Tolkowsky Ideal',
+                facets: '58 Facets'
+            },
+            princess: {
+                title: 'Princess Square Cut',
+                badge: 'Modified Brilliant',
+                facets: '57 Facets'
+            },
+            emerald: {
+                title: 'Emerald Hall-of-Mirrors',
+                badge: 'Architectural Step-Cut',
+                facets: '57 Facets'
+            },
+            cushion: {
+                title: 'Cushion Modified Brilliant',
+                badge: 'Antique Pillow Cut',
+                facets: '64 Facets'
+            }
+        };
+
+        const CAMERA_VIEWS = {
+            hero: { pos: new THREE.Vector3(0, 1.85, 3.65), target: new THREE.Vector3(0, -0.05, 0) },
+            table: { pos: new THREE.Vector3(0, 4.1, 0.01), target: new THREE.Vector3(0, 0, 0) },
+            profile: { pos: new THREE.Vector3(4.1, 0.05, 0), target: new THREE.Vector3(0, -0.05, 0) },
+            pavilion: { pos: new THREE.Vector3(0, -2.5, 3.1), target: new THREE.Vector3(0, -0.1, 0) }
+        };
+
+        /**
+         * ============================================================================
+         * 2. PROCEDURAL AUTHENTIC DIAMOND GEOMETRY BUILDERS
+         *    Every cut is built with explicit planar rings & triangular facets,
+         *    converted to non-indexed geometry with flat face normals so every single
+         *    facet acts as an optically crisp mirror/prism.
+         * ============================================================================
+         */
+
+        // Helper: push triangle (a, b, c) with outward winding check
+        function pushTri(positions, a, b, c, centerHint = new THREE.Vector3(0, 0, 0)) {
+            const ab = new THREE.Vector3().subVectors(b, a);
+            const ac = new THREE.Vector3().subVectors(c, a);
+            const normal = new THREE.Vector3().crossVectors(ab, ac);
+            const mid = new THREE.Vector3().add(a).add(b).add(c).multiplyScalar(1 / 3);
+            const outDir = new THREE.Vector3().subVectors(mid, centerHint);
+
+            if (normal.dot(outDir) < 0) {
+                // Flip winding to point outward
+                positions.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+            } else {
+                positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+            }
+        }
+
+        // Helper: push quad (a, b, c, d) as two crisp triangles
+        function pushQuad(positions, a, b, c, d, centerHint = new THREE.Vector3(0, 0, 0)) {
+            pushTri(positions, a, b, c, centerHint);
+            pushTri(positions, a, c, d, centerHint);
+        }
+
+        function finalizeFacetedGeometry(positions) {
+            const geom = new THREE.BufferGeometry();
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geom.computeVertexNormals(); // Non-indexed triangles -> exact per-facet flat normals!
+            return geom;
+        }
+
+        /**
+         * A. Authentic 58-Facet Round Brilliant Cut (Tolkowsky Proportions)
+         *    - 1 Table facet (octagonal)
+         *    - 8 Star facets
+         *    - 8 Bezel (kite) facets
+         *    - 16 Upper Girdle facets
+         *    - 16 Girdle segments (thin faceted rim)
+         *    - 16 Lower Girdle facets
+         *    - 8 Pavilion Main facets
+         *    - 1 Culet (tiny octagonal termination)
+         */
+        function createRoundBrilliantGeometry() {
+            const positions = [];
+            const R = 1.25; // Girdle radius
+            const tableR = R * 0.56;
+            const starR = R * 0.77;
+            const crownH = R * 0.34;
+            const starH = crownH * 0.52;
+            const girdleHalf = R * 0.022;
+            const pavilionD = R * 0.88;
+            const lowerGirdleD = pavilionD * 0.76;
+            const lowerGirdleR = R * 0.36;
+            const culetR = R * 0.018;
+
+            const center = new THREE.Vector3(0, -0.15, 0);
+
+            // Ring vertices
+            const tablePts = [];
+            const starPts = [];
+            const upperGirdlePts = [];
+            const lowerGirdlePts = [];
+            const pavilionMidPts = [];
+            const culetPts = [];
+
+            for (let i = 0; i < 8; i++) {
+                const aMain = (i / 8) * Math.PI * 2;
+                const aMid = ((i + 0.5) / 8) * Math.PI * 2;
+
+                tablePts.push(new THREE.Vector3(Math.cos(aMain) * tableR, crownH + girdleHalf, Math.sin(aMain) * tableR));
+                starPts.push(new THREE.Vector3(Math.cos(aMid) * starR, starH + girdleHalf, Math.sin(aMid) * starR));
+                pavilionMidPts.push(new THREE.Vector3(Math.cos(aMid) * lowerGirdleR, -lowerGirdleD - girdleHalf, Math.sin(aMid) * lowerGirdleR));
+                culetPts.push(new THREE.Vector3(Math.cos(aMain) * culetR, -pavilionD - girdleHalf, Math.sin(aMain) * culetR));
+            }
+
+            for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                // Slight scallop on girdle height for authentic upper/lower girdle meeting points
+                const scallop = (i % 2 === 0) ? 0.006 : -0.006;
+                upperGirdlePts.push(new THREE.Vector3(Math.cos(a) * R, girdleHalf + scallop, Math.sin(a) * R));
+                lowerGirdlePts.push(new THREE.Vector3(Math.cos(a) * R, -girdleHalf + scallop, Math.sin(a) * R));
+            }
+
+            const tableCenter = new THREE.Vector3(0, crownH + girdleHalf, 0);
+            const culetCenter = new THREE.Vector3(0, -pavilionD - girdleHalf, 0);
+
+            for (let i = 0; i < 8; i++) {
+                const next = (i + 1) % 8;
+                const g0 = i * 2;
+                const g1 = (i * 2 + 1) % 16;
+                const g2 = (i * 2 + 2) % 16;
+
+                // 1. Table facet wedge
+                pushTri(positions, tableCenter, tablePts[i], tablePts[next], center);
+
+                // 2. Star facet (between table edge and star vertex)
+                pushTri(positions, tablePts[i], starPts[i], tablePts[next], center);
+
+                // 3. Bezel (Kite) facet (table[i], star[i], girdle[g0], star[prev])
+                const prevStar = starPts[(i + 7) % 8];
+                pushQuad(positions, tablePts[i], starPts[i], upperGirdlePts[g0], prevStar, center);
+
+                // 4. Two Upper Girdle facets per octant
+                pushTri(positions, starPts[i], upperGirdlePts[g1], upperGirdlePts[g0], center);
+                pushTri(positions, starPts[i], upperGirdlePts[g2], upperGirdlePts[g1], center);
+
+                // 5. Girdle band facets (2 quads per octant)
+                pushQuad(positions, upperGirdlePts[g0], upperGirdlePts[g1], lowerGirdlePts[g1], lowerGirdlePts[g0], center);
+                pushQuad(positions, upperGirdlePts[g1], upperGirdlePts[g2], lowerGirdlePts[g2], lowerGirdlePts[g1], center);
+
+                // 6. Two Lower Girdle facets per octant
+                pushTri(positions, lowerGirdlePts[g0], lowerGirdlePts[g1], pavilionMidPts[i], center);
+                pushTri(positions, lowerGirdlePts[g1], lowerGirdlePts[g2], pavilionMidPts[i], center);
+
+                // 7. Pavilion Main facet (kite from girdle[g0] -> pavilionMid[i] -> culet[i] -> pavilionMid[prev])
+                const prevPav = pavilionMidPts[(i + 7) % 8];
+                pushQuad(positions, lowerGirdlePts[g0], pavilionMidPts[i], culetPts[i], prevPav, center);
+
+                // 8. Culet facet wedge
+                pushTri(positions, culetCenter, culetPts[next], culetPts[i], center);
+            }
+
+            return finalizeFacetedGeometry(positions);
+        }
+
+        /**
+         * Helper: Rounded/Chamfered Square/Octagonal Contour for Princess, Emerald & Cushion Cuts
+         */
+        function buildContourRing(halfX, halfZ, chamferX, chamferZ, y, curveSubdivs = 1) {
+            // Generates clockwise 2D contour points at height y
+            // Corners: (+X, +Z), (-X, +Z), (-X, -Z), (+X, -Z)
+            const pts = [];
+            const corners = [
+                { sx: 1, sz: 1 },
+                { sx: -1, sz: 1 },
+                { sx: -1, sz: -1 },
+                { sx: 1, sz: -1 }
+            ];
+
+            for (let c = 0; c < 4; c++) {
+                const { sx, sz } = corners[c];
+                // Determine start and end of corner chamfer/curve based on winding
+                const pA = new THREE.Vector3(sx * halfX, y, sz * (halfZ - chamferZ));
+                const pB = new THREE.Vector3(sx * (halfX - chamferX), y, sz * halfZ);
+
+                // Ensure consistent cyclic order around Y axis
+                const first = (sx * sz > 0) ? pA : pB;
+                const second = (sx * sz > 0) ? pB : pA;
+
+                if (curveSubdivs <= 1) {
+                    pts.push(first, second);
+                } else {
+                    for (let s = 0; s <= curveSubdivs; s++) {
+                        const t = s / curveSubdivs;
+                        // Smooth quadratic-like arc bulge for Cushion cut
+                        const angle = t * (Math.PI / 2);
+                        const arcX = sx * (halfX - chamferX + Math.sin(angle) * chamferX);
+                        const arcZ = sz * (halfZ - chamferZ + Math.cos(angle) * chamferZ);
+                        if (sx * sz > 0) {
+                            pts.push(new THREE.Vector3(
+                                sx * (halfX - chamferX + Math.cos(angle) * chamferX),
+                                y,
+                                sz * (halfZ - chamferZ + Math.sin(angle) * chamferZ)
+                            ));
+                        } else {
+                            pts.push(new THREE.Vector3(
+                                sx * (halfX - chamferX + Math.sin(angle) * chamferX),
+                                y,
+                                sz * (halfZ - chamferZ + Math.cos(angle) * chamferZ)
+                            ));
+                        }
+                    }
+                }
+            }
+            return pts;
+        }
+
+        /**
+         * B. Princess Cut (Square Modified Brilliant with Chevron Pavilion)
+         */
+        function createPrincessGeometry() {
+            const positions = [];
+            const S = 1.05;
+            const chamfer = 0.08;
+            const tableS = S * 0.68;
+            const tableChamfer = chamfer * 0.7;
+            const crownH = 0.34;
+            const girdleH = 0.025;
+            const pavD = 1.05;
+            const center = new THREE.Vector3(0, -0.2, 0);
+
+            const tableRing = buildContourRing(tableS, tableS, tableChamfer, tableChamfer, crownH + girdleH, 1);
+            const crownMidRing = buildContourRing(S * 0.86, S * 0.86, chamfer * 0.9, chamfer * 0.9, crownH * 0.48 + girdleH, 1);
+            const upperGirdle = buildContourRing(S, S, chamfer, chamfer, girdleH, 1);
+            const lowerGirdle = buildContourRing(S, S, chamfer, chamfer, -girdleH, 1);
+            const pavMid1 = buildContourRing(S * 0.68, S * 0.68, chamfer * 0.7, chamfer * 0.7, -pavD * 0.42, 1);
+            const pavMid2 = buildContourRing(S * 0.34, S * 0.34, chamfer * 0.4, chamfer * 0.4, -pavD * 0.76, 1);
+
+            const tableCenter = new THREE.Vector3(0, crownH + girdleH, 0);
+            const culet = new THREE.Vector3(0, -pavD, 0);
+            const n = upperGirdle.length;
+
+            for (let i = 0; i < n; i++) {
+                const next = (i + 1) % n;
+                // Table
+                pushTri(positions, tableCenter, tableRing[i], tableRing[next], center);
+                // Upper Crown Step/Star
+                pushQuad(positions, tableRing[i], crownMidRing[i], crownMidRing[next], tableRing[next], center);
+                // Lower Crown
+                pushQuad(positions, crownMidRing[i], upperGirdle[i], upperGirdle[next], crownMidRing[next], center);
+                // Girdle
+                pushQuad(positions, upperGirdle[i], lowerGirdle[i], lowerGirdle[next], upperGirdle[next], center);
+                // Chevron Pavilion Tier 1
+                pushQuad(positions, lowerGirdle[i], pavMid1[i], pavMid1[next], lowerGirdle[next], center);
+                // Chevron Pavilion Tier 2
+                pushQuad(positions, pavMid1[i], pavMid2[i], pavMid2[next], pavMid1[next], center);
+                // Culet convergence
+                pushTri(positions, pavMid2[i], culet, pavMid2[next], center);
+            }
+
+            return finalizeFacetedGeometry(positions);
+        }
+
+        /**
+         * C. Emerald Cut (Rectangular Hall-of-Mirrors Step-Cut)
+         */
+        function createEmeraldGeometry() {
+            const positions = [];
+            const W = 0.88;
+            const L = 1.24;
+            const cW = 0.24;
+            const cL = 0.24;
+            const girdleH = 0.025;
+            const crownH = 0.32;
+            const pavD = 0.98;
+            const center = new THREE.Vector3(0, -0.2, 0);
+
+            const rings = [
+                buildContourRing(W * 0.64, L * 0.66, cW * 0.65, cL * 0.65, crownH + girdleH, 1), // Table
+                buildContourRing(W * 0.77, L * 0.78, cW * 0.78, cL * 0.78, crownH * 0.66 + girdleH, 1),
+                buildContourRing(W * 0.89, L * 0.90, cW * 0.90, cL * 0.90, crownH * 0.33 + girdleH, 1),
+                buildContourRing(W, L, cW, cL, girdleH, 1), // Upper Girdle
+                buildContourRing(W, L, cW, cL, -girdleH, 1), // Lower Girdle
+                buildContourRing(W * 0.76, L * 0.78, cW * 0.76, cL * 0.76, -pavD * 0.34, 1),
+                buildContourRing(W * 0.48, L * 0.54, cW * 0.48, cL * 0.48, -pavD * 0.68, 1),
+                buildContourRing(W * 0.14, L * 0.26, cW * 0.14, cL * 0.14, -pavD, 1) // Keel culet
+            ];
+
+            const tableCenter = new THREE.Vector3(0, crownH + girdleH, 0);
+            const keelCenter = new THREE.Vector3(0, -pavD, 0);
+            const n = rings[0].length;
+
+            // Table
+            for (let i = 0; i < n; i++) {
+                const next = (i + 1) % n;
+                pushTri(positions, tableCenter, rings[0][i], rings[0][next], center);
+            }
+
+            // Concentric Step-Cut Tiers
+            for (let r = 0; r < rings.length - 1; r++) {
+                for (let i = 0; i < n; i++) {
+                    const next = (i + 1) % n;
+                    pushQuad(positions, rings[r][i], rings[r + 1][i], rings[r + 1][next], rings[r][next], center);
+                }
+            }
+
+            // Keel bottom
+            const last = rings[rings.length - 1];
+            for (let i = 0; i < n; i++) {
+                const next = (i + 1) % n;
+                pushTri(positions, keelCenter, last[next], last[i], center);
+            }
+
+            return finalizeFacetedGeometry(positions);
+        }
+
+        /**
+         * D. Cushion Modified Brilliant (Soft Pillow Silhouette + Crushed-Ice Pavilion)
+         */
+        function createCushionGeometry() {
+            const positions = [];
+            const W = 1.08;
+            const L = 1.16;
+            const cW = 0.42;
+            const cL = 0.44;
+            const subdivs = 3; // Rounded pillow corners
+            const girdleH = 0.025;
+            const crownH = 0.38;
+            const pavD = 1.02;
+            const center = new THREE.Vector3(0, -0.2, 0);
+
+            const tableRing = buildContourRing(W * 0.58, L * 0.58, cW * 0.55, cL * 0.55, crownH + girdleH, subdivs);
+            const crownMidRing = buildContourRing(W * 0.82, L * 0.82, cW * 0.82, cL * 0.82, crownH * 0.52 + girdleH, subdivs);
+            const upperGirdle = buildContourRing(W, L, cW, cL, girdleH, subdivs);
+            const lowerGirdle = buildContourRing(W, L, cW, cL, -girdleH, subdivs);
+            const pavMid1 = buildContourRing(W * 0.72, L * 0.72, cW * 0.7, cL * 0.7, -pavD * 0.42, subdivs);
+            const pavMid2 = buildContourRing(W * 0.36, L * 0.36, cW * 0.35, cL * 0.35, -pavD * 0.76, subdivs);
+
+            const tableCenter = new THREE.Vector3(0, crownH + girdleH, 0);
+            const culet = new THREE.Vector3(0, -pavD, 0);
+            const n = upperGirdle.length;
+
+            for (let i = 0; i < n; i++) {
+                const next = (i + 1) % n;
+                pushTri(positions, tableCenter, tableRing[i], tableRing[next], center);
+                pushQuad(positions, tableRing[i], crownMidRing[i], crownMidRing[next], tableRing[next], center);
+                pushQuad(positions, crownMidRing[i], upperGirdle[i], upperGirdle[next], crownMidRing[next], center);
+                pushQuad(positions, upperGirdle[i], lowerGirdle[i], lowerGirdle[next], upperGirdle[next], center);
+
+                // Triangulated "crushed-ice" brilliant pavilion facets
+                const mid1 = new THREE.Vector3().addVectors(pavMid1[i], pavMid1[next]).multiplyScalar(0.5);
+                pushTri(positions, lowerGirdle[i], pavMid1[i], mid1, center);
+                pushTri(positions, lowerGirdle[i], mid1, lowerGirdle[next], center);
+                pushTri(positions, lowerGirdle[next], mid1, pavMid1[next], center);
+
+                pushQuad(positions, pavMid1[i], pavMid2[i], pavMid2[next], pavMid1[next], center);
+                pushTri(positions, pavMid2[i], culet, pavMid2[next], center);
+            }
+
+            return finalizeFacetedGeometry(positions);
+        }
+
+        const GEOMETRIES = {
+            round: createRoundBrilliantGeometry(),
+            princess: createPrincessGeometry(),
+            emerald: createEmeraldGeometry(),
+            cushion: createCushionGeometry()
+        };
+
+        /**
+         * ============================================================================
+         * 3. THREE.JS SCENE, RENDERER & POST-PROCESSING PIPELINE
+         * ============================================================================
+         */
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.copy(CAMERA_VIEWS.hero.pos);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        renderer.transmissionResolutionScale = 1.0; // Full-resolution background buffer for crystal-clear refraction
+        container.appendChild(renderer.domElement);
+
+        // Orbit Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.055;
+        controls.enablePan = false;
+        controls.minDistance = 2.1;
+        controls.maxDistance = 8.5;
+        controls.target.copy(CAMERA_VIEWS.hero.target);
+
+        // Post-Processing Composer with Selective Scintillation Bloom
+        const composer = new EffectComposer(renderer);
+        const renderPass = new RenderPass(scene, camera);
+        composer.addPass(renderPass);
+
+        const bloomPass = new UnrealBloomPass(
+            new THREE.Vector2(window.innerWidth, window.innerHeight),
+            STATE.bloomStrength, // strength
+            0.55,                // radius
+            0.88                 // high threshold so ONLY bright facet glints bloom!
+        );
+        composer.addPass(bloomPass);
+
+        const outputPass = new OutputPass();
+        composer.addPass(outputPass);
+
+        /**
+         * ============================================================================
+         * 4. PROCEDURAL HIGH-CONTRAST STUDIO ENVIRONMENT GENERATOR (PMREM)
+         *    Diamonds rely 90% on high-contrast dark/bright light boxes for crisp
+         *    contrast, fire, and dark arrow patterns ("Hearts & Arrows").
+         * ============================================================================
+         */
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+        let currentEnvRT = null;
+
+        function buildStudioEnvironment(studioType) {
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x020305);
+
+            const addLightPanel = (w, h, colorHex, intensity, pos, lookAt = new THREE.Vector3(0, 0, 0)) => {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(colorHex).multiplyScalar(intensity),
+                    side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+                mesh.position.copy(pos);
+                mesh.lookAt(lookAt);
+                envScene.add(mesh);
+            };
+
+            const addLightStrip = (radius, tube, colorHex, intensity, rotX, rotY, posY = 0) => {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(colorHex).multiplyScalar(intensity)
+                });
+                const torus = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 48), mat);
+                torus.rotation.set(rotX, rotY, 0);
+                torus.position.y = posY;
+                envScene.add(torus);
+            };
+
+            if (studioType === 'jewelry_box') {
+                // Classic High-Contrast Gemological Lightbox: Bright overhead softboxes + dark negative fill + rainbow micro-accents
+                addLightPanel(10, 10, 0xffffff, 7.5, new THREE.Vector3(0, 12, 0));
+                addLightPanel(6, 12, 0xf8fafc, 5.5, new THREE.Vector3(11, 5, 6));
+                addLightPanel(6, 12, 0xe2e8f0, 5.0, new THREE.Vector3(-11, 4, -5));
+                addLightPanel(8, 5, 0xffffff, 4.2, new THREE.Vector3(0, 3, 12));
+                addLightPanel(8, 5, 0xdbeafe, 4.0, new THREE.Vector3(0, 3, -12));
+                // Subtle lower bounce for pavilion fire
+                addLightStrip(9, 0.25, 0xffffff, 3.2, Math.PI / 2, 0, -4);
+                // Crisp spectral pinpoints to ignite chromatic dispersion
+                addLightPanel(1.2, 1.2, 0x60a5fa, 9.0, new THREE.Vector3(6, 8, -7));
+                addLightPanel(1.2, 1.2, 0xfbbf24, 9.0, new THREE.Vector3(-7, 7, 6));
+                addLightPanel(1.0, 1.0, 0xf472b6, 8.5, new THREE.Vector3(5, -3, 8));
+            } else if (studioType === 'candlelight') {
+                // Warm Golden & Amber Romantic Lighting
+                addLightPanel(9, 9, 0xffedd5, 6.5, new THREE.Vector3(0, 12, 0));
+                addLightPanel(7, 10, 0xfdba74, 6.0, new THREE.Vector3(10, 4, 5));
+                addLightPanel(6, 10, 0xfef08a, 5.0, new THREE.Vector3(-10, 5, -4));
+                addLightPanel(5, 5, 0xfb923c, 4.5, new THREE.Vector3(2, -4, 10));
+                addLightStrip(10, 0.3, 0xfde68a, 3.5, Math.PI / 2, 0, 2);
+            } else if (studioType === 'daylight') {
+                // Crisp North-Sky Cool Daylight (6500K)
+                addLightPanel(14, 14, 0xf0f9ff, 7.0, new THREE.Vector3(0, 13, 0));
+                addLightPanel(8, 12, 0xbae6fd, 5.8, new THREE.Vector3(11, 6, 4));
+                addLightPanel(8, 12, 0xe0f2fe, 5.5, new THREE.Vector3(-11, 6, -4));
+                addLightPanel(7, 7, 0xffffff, 5.0, new THREE.Vector3(0, 4, 12));
+                addLightStrip(11, 0.28, 0x7dd3fc, 3.0, Math.PI / 2, 0, -3);
+            } else if (studioType === 'prism') {
+                // Dramatic Spectral Dispersion Studio
+                addLightPanel(8, 8, 0xffffff, 6.5, new THREE.Vector3(0, 12, 0));
+                addLightPanel(4, 10, 0x38bdf8, 7.5, new THREE.Vector3(10, 4, 4));
+                addLightPanel(4, 10, 0xf43f5e, 7.5, new THREE.Vector3(-10, 4, 4));
+                addLightPanel(4, 10, 0xfacc15, 7.5, new THREE.Vector3(0, 4, -11));
+                addLightPanel(4, 10, 0x34d399, 7.0, new THREE.Vector3(6, -3, -8));
+                addLightStrip(9, 0.22, 0xc084fc, 5.0, Math.PI / 2, 0, 1);
+            }
+
+            if (currentEnvRT) {
+                currentEnvRT.dispose();
+            }
+            currentEnvRT = pmremGenerator.fromScene(envScene, 0.015);
+            scene.environment = currentEnvRT.texture;
+        }
+
+        /**
+         * ============================================================================
+         * 5. BACKGROUND STAGE, OPTICAL TEST GRID & SEE-THROUGH DIAMOND MATERIAL
+         *    Opaque stage elements render first (renderOrder = 0) so Three.js's
+         *    built-in transmission pass captures and refracts them through the gem.
+         * ============================================================================
+         */
+        const backdropGroup = new THREE.Group();
+        backdropGroup.renderOrder = 0;
+        scene.add(backdropGroup);
+
+        // Minimalist Luxury Reflective Obsidian & Gold Pedestal Halo beneath the Culet
+        const pedestalGroup = new THREE.Group();
+        pedestalGroup.position.y = -1.42;
+        backdropGroup.add(pedestalGroup);
+
+        const baseDisc = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.45, 1.55, 0.04, 64),
+            new THREE.MeshStandardMaterial({
+                color: 0x10141f,
+                metalness: 0.75,
+                roughness: 0.28
+            })
+        );
+        pedestalGroup.add(baseDisc);
+
+        // Subtle Velvet/Frosted Stage Ring directly beneath the pavilion for clear refractive warp
+        const innerStageRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.45, 1.15, 64),
+            new THREE.MeshStandardMaterial({
+                color: 0x1e2638,
+                metalness: 0.4,
+                roughness: 0.45,
+                side: THREE.DoubleSide
+            })
+        );
+        innerStageRing.rotation.x = -Math.PI / 2;
+        innerStageRing.position.y = 0.022;
+        pedestalGroup.add(innerStageRing);
+
+        const goldTrimRing = new THREE.Mesh(
+            new THREE.TorusGeometry(1.48, 0.014, 16, 96),
+            new THREE.MeshStandardMaterial({
+                color: 0xe6c27a,
+                metalness: 0.95,
+                roughness: 0.18
+            })
+        );
+        goldTrimRing.rotation.x = Math.PI / 2;
+        goldTrimRing.position.y = 0.022;
+        pedestalGroup.add(goldTrimRing);
+
+        // Precision Optical Refraction Backdrop (Calibration Grid + Luminous Light Bars + Stage Rings)
+        const opticalGridGroup = new THREE.Group();
+        backdropGroup.add(opticalGridGroup);
+
+        // Floor Stage Grid beneath the pedestal
+        const floorGrid = new THREE.GridHelper(14, 28, 0xd4af37, 0x263147);
+        floorGrid.position.y = -1.46;
+        floorGrid.material.transparent = true;
+        floorGrid.material.opacity = 0.42;
+        opticalGridGroup.add(floorGrid);
+
+        // Vertical Optical Calibration Grid & Luminous Framing Ring behind the diamond
+        const backCalibrationGroup = new THREE.Group();
+        backCalibrationGroup.position.set(0, 0.15, -2.85);
+        opticalGridGroup.add(backCalibrationGroup);
+
+        const verticalGrid = new THREE.GridHelper(7.5, 18, 0x93c5fd, 0x2a3752);
+        verticalGrid.rotation.x = Math.PI / 2;
+        verticalGrid.material.transparent = true;
+        verticalGrid.material.opacity = 0.45;
+        backCalibrationGroup.add(verticalGrid);
+
+        // Glowing Precision Optical Ring & Crosshair Bars visible right through the diamond facets
+        const opticalRing = new THREE.Mesh(
+            new THREE.TorusGeometry(1.55, 0.018, 16, 96),
+            new THREE.MeshBasicMaterial({ color: 0xfde68a })
+        );
+        backCalibrationGroup.add(opticalRing);
+
+        const innerOpticalRing = new THREE.Mesh(
+            new THREE.TorusGeometry(0.85, 0.012, 16, 80),
+            new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+        );
+        backCalibrationGroup.add(innerOpticalRing);
+
+        // Diagonal & Horizontal Refraction Light Bars behind the stone
+        const barMatGold = new THREE.MeshBasicMaterial({ color: 0xfcd34d });
+        const barMatCool = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+
+        const horizBar = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.022, 0.022), barMatGold);
+        backCalibrationGroup.add(horizBar);
+
+        const vertBar = new THREE.Mesh(new THREE.BoxGeometry(0.022, 4.6, 0.022), barMatCool);
+        backCalibrationGroup.add(vertBar);
+
+        const diagBar1 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.016, 0.016), barMatCool);
+        diagBar1.rotation.z = Math.PI / 4;
+        backCalibrationGroup.add(diagBar1);
+
+        const diagBar2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.016, 0.016), barMatGold);
+        diagBar2.rotation.z = -Math.PI / 4;
+        backCalibrationGroup.add(diagBar2);
+
+        const presetInit = COLOR_PRESETS[STATE.colorKey];
+
+        // Primary Physical Diamond Material (See-Through Optical Transmission + IOR 2.417 + Dispersion)
+        const diamondMaterial = new THREE.MeshPhysicalMaterial({
+            color: presetInit.color,
+            metalness: 0.0,
+            roughness: 0.0,
+            ior: 2.417,                     // Authentic Diamond Refractive Index
+            reflectivity: 1.0,
+            transmission: STATE.transmission, // 1.0 = full optical light transmission through the crystal
+            transparent: true,
+            opacity: 1.0,
+            thickness: 1.35,                // Tuned optical thickness so background refracts cleanly without dark occlusion
+            attenuationColor: presetInit.attenuationColor,
+            attenuationDistance: presetInit.attenuationDistance,
+            dispersion: STATE.dispersion,   // Real-time chromatic dispersion (rainbow fire!)
+            envMapIntensity: 2.1,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.0,
+            specularIntensity: 1.0,
+            specularColor: new THREE.Color(0xffffff),
+            flatShading: true,
+            depthWrite: false,              // Prevents back-facet self-occlusion during transmission
+            side: THREE.FrontSide           // Crisp single-surface physical refraction into the transmission buffer
+        });
+
+        // Subtle Crisp Facet Edge Highlight Wireframe (Ultra-low opacity for razor-sharp edge definition)
+        const edgeMaterial = new THREE.LineBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.12,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        // Root Group for Diamond (renderOrder = 10 ensures all opaque stage objects render first!)
+        const diamondGroup = new THREE.Group();
+        diamondGroup.renderOrder = 10;
+        scene.add(diamondGroup);
+
+        let diamondMesh = new THREE.Mesh(GEOMETRIES[STATE.cut], diamondMaterial);
+        diamondMesh.renderOrder = 10;
+        let edgeLines = new THREE.LineSegments(new THREE.EdgesGeometry(GEOMETRIES[STATE.cut], 12), edgeMaterial);
+        edgeLines.renderOrder = 11;
+        diamondGroup.add(diamondMesh);
+        diamondGroup.add(edgeLines);
+
+        // Key Rim Point Lights for additional crisp specular glints
+        const rimLight1 = new THREE.PointLight(0xffffff, 18, 15);
+        rimLight1.position.set(3.5, 4.5, 3.5);
+        scene.add(rimLight1);
+
+        const rimLight2 = new THREE.PointLight(0xdbeafe, 12, 15);
+        rimLight2.position.set(-4.0, 2.5, -3.0);
+        scene.add(rimLight2);
+
+        // Initialize Default Environment
+        buildStudioEnvironment(STATE.studio);
+
+        /**
+         * ============================================================================
+         * 6. CAMERA SMOOTH TRANSITION SYSTEM
+         * ============================================================================
+         */
+        let cameraTween = null;
+
+        function animateCameraTo(viewKey) {
+            const preset = CAMERA_VIEWS[viewKey];
+            if (!preset) return;
+
+            cameraTween = {
+                startPos: camera.position.clone(),
+                endPos: preset.pos.clone(),
+                startTarget: controls.target.clone(),
+                endTarget: preset.target.clone(),
+                progress: 0,
+                duration: 0.85 // seconds
+            };
+        }
+
+        // Cancel camera tween if user manually grabs controls
+        controls.addEventListener('start', () => {
+            cameraTween = null;
+        });
+
+        /**
+         * ============================================================================
+         * 7. UI INTERACTION & CUSTOMIZATION HANDLERS
+         * ============================================================================
+         */
+        function updateDiamondCut(cutKey) {
+            if (!GEOMETRIES[cutKey]) return;
+            STATE.cut = cutKey;
+
+            diamondGroup.remove(diamondMesh);
+            diamondGroup.remove(edgeLines);
+            edgeLines.geometry.dispose();
+
+            const newGeom = GEOMETRIES[cutKey];
+            diamondMesh = new THREE.Mesh(newGeom, diamondMaterial);
+            diamondMesh.renderOrder = 10;
+            edgeLines = new THREE.LineSegments(new THREE.EdgesGeometry(newGeom, 12), edgeMaterial);
+            edgeLines.renderOrder = 11;
+
+            diamondGroup.add(diamondMesh);
+            diamondGroup.add(edgeLines);
+
+            // Update Metadata Display
+            const meta = CUT_METADATA[cutKey];
+            document.getElementById('gem-title').textContent = meta.title;
+            document.getElementById('cut-badge').textContent = meta.badge;
+            document.getElementById('spec-facets').textContent = meta.facets;
+        }
+
+        function updateDiamondColor(colorKey) {
+            const preset = COLOR_PRESETS[colorKey];
+            if (!preset) return;
+            STATE.colorKey = colorKey;
+
+            diamondMaterial.color.copy(preset.color);
+            diamondMaterial.attenuationColor.copy(preset.attenuationColor);
+            diamondMaterial.attenuationDistance = preset.attenuationDistance;
+            diamondMaterial.dispersion = STATE.dispersion * preset.dispersionScale;
+            diamondMaterial.needsUpdate = true;
+
+            document.getElementById('color-name-label').textContent = preset.name;
+            document.getElementById('gem-subtitle').textContent = preset.subtitle;
+        }
+
+        // Cut Buttons
+        document.querySelectorAll('.cut-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cut-btn').forEach(b => {
+                    b.classList.remove('active', 'border-amber-300/50', 'bg-amber-300/10', 'text-white');
+                    b.classList.add('border-white/10', 'bg-white/[0.02]', 'text-slate-300');
+                    b.querySelector('span:last-child').classList.replace('bg-amber-300', 'bg-transparent');
+                });
+                btn.classList.add('active', 'border-amber-300/50', 'bg-amber-300/10', 'text-white');
+                btn.classList.remove('border-white/10', 'bg-white/[0.02]', 'text-slate-300');
+                btn.querySelector('span:last-child').classList.replace('bg-transparent', 'bg-amber-300');
+
+                updateDiamondCut(btn.dataset.cut);
+            });
+        });
+
+        // Color Swatch Buttons
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => {
+                    b.classList.remove('active', 'border-amber-300/60', 'bg-white/10');
+                    b.classList.add('border-white/10', 'bg-white/[0.02]');
+                    b.querySelector('span:last-child').classList.replace('text-white', 'text-slate-300');
+                });
+                btn.classList.add('active', 'border-amber-300/60', 'bg-white/10');
+                btn.classList.remove('border-white/10', 'bg-white/[0.02]');
+                btn.querySelector('span:last-child').classList.replace('text-slate-300', 'text-white');
+
+                updateDiamondColor(btn.dataset.color);
+            });
+        });
+
+        // Studio Buttons
+        document.querySelectorAll('.studio-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.studio-btn').forEach(b => {
+                    b.classList.remove('active', 'border-amber-300/50', 'bg-amber-300/10', 'text-white');
+                    b.classList.add('border-white/10', 'bg-white/[0.02]', 'text-slate-300');
+                });
+                btn.classList.add('active', 'border-amber-300/50', 'bg-amber-300/10', 'text-white');
+                btn.classList.remove('border-white/10', 'bg-white/[0.02]', 'text-slate-300');
+
+                STATE.studio = btn.dataset.studio;
+                buildStudioEnvironment(STATE.studio);
+            });
+        });
+
+        // Camera View Presets
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-white/15', 'text-white', 'shadow-sm');
+                    b.classList.add('text-slate-300');
+                });
+                btn.classList.add('active', 'bg-white/15', 'text-white', 'shadow-sm');
+                btn.classList.remove('text-slate-300');
+
+                animateCameraTo(btn.dataset.view);
+            });
+        });
+
+        // Auto-Spin Toggle
+        const toggleSpinBtn = document.getElementById('toggle-spin-btn');
+        const spinIndicator = document.getElementById('spin-indicator');
+        toggleSpinBtn.addEventListener('click', () => {
+            STATE.autoRotate = !STATE.autoRotate;
+            if (STATE.autoRotate) {
+                spinIndicator.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+            } else {
+                spinIndicator.className = 'w-2 h-2 rounded-full bg-slate-500';
+            }
+        });
+
+        // Optical Grid Backdrop Toggle
+        const toggleGridBtn = document.getElementById('toggle-grid-btn');
+        const gridIndicator = document.getElementById('grid-indicator');
+        toggleGridBtn.addEventListener('click', () => {
+            STATE.showOpticalGrid = !STATE.showOpticalGrid;
+            opticalGridGroup.visible = STATE.showOpticalGrid;
+            if (STATE.showOpticalGrid) {
+                gridIndicator.className = 'w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]';
+            } else {
+                gridIndicator.className = 'w-2 h-2 rounded-full bg-slate-500';
+            }
+        });
+
+        // Sliders
+        const dispersionSlider = document.getElementById('dispersion-slider');
+        const dispersionVal = document.getElementById('dispersion-val');
+        dispersionSlider.addEventListener('input', (e) => {
+            STATE.dispersion = parseFloat(e.target.value);
+            dispersionVal.textContent = STATE.dispersion.toFixed(2);
+            const scale = COLOR_PRESETS[STATE.colorKey].dispersionScale;
+            diamondMaterial.dispersion = STATE.dispersion * scale;
+        });
+
+        const bloomSlider = document.getElementById('bloom-slider');
+        const bloomVal = document.getElementById('bloom-val');
+        bloomSlider.addEventListener('input', (e) => {
+            STATE.bloomStrength = parseFloat(e.target.value);
+            bloomVal.textContent = STATE.bloomStrength.toFixed(2);
+            bloomPass.strength = STATE.bloomStrength;
+        });
+
+        const speedSlider = document.getElementById('speed-slider');
+        const speedVal = document.getElementById('speed-val');
+        speedSlider.addEventListener('input', (e) => {
+            STATE.rotateSpeed = parseFloat(e.target.value);
+            speedVal.textContent = STATE.rotateSpeed.toFixed(1) + 'x';
+        });
+
+        const claritySlider = document.getElementById('clarity-slider');
+        const clarityVal = document.getElementById('clarity-val');
+        claritySlider.addEventListener('input', (e) => {
+            STATE.transmission = parseFloat(e.target.value);
+            clarityVal.textContent = Math.round(STATE.transmission * 100) + '%';
+            diamondMaterial.transmission = STATE.transmission;
+        });
+
+        // Panel Collapsible Drawer
+        const panelToggleBtn = document.getElementById('panel-toggle-btn');
+        const controlsPanel = document.getElementById('controls-panel');
+        const panelToggleText = document.getElementById('panel-toggle-text');
+
+        // Start collapsed on small mobile screens so the diamond takes center stage
+        if (window.innerWidth < 640) {
+            STATE.panelOpen = false;
+            controlsPanel.classList.add('hidden');
+            panelToggleText.textContent = 'Customize';
+        }
+
+        panelToggleBtn.addEventListener('click', () => {
+            STATE.panelOpen = !STATE.panelOpen;
+            if (STATE.panelOpen) {
+                controlsPanel.classList.remove('hidden');
+                panelToggleText.textContent = 'Atelier Controls';
+            } else {
+                controlsPanel.classList.add('hidden');
+                panelToggleText.textContent = 'Customize';
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 8. RESPONSIVE RESIZING & MAIN ANIMATION LOOP
+         * ============================================================================
+         */
+        window.addEventListener('resize', () => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(width, height);
+            composer.setSize(width, height);
+            bloomPass.setSize(width, height);
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // Smooth Turntable Rotation + Gentle Levitation Hover
+            if (STATE.autoRotate) {
+                diamondGroup.rotation.y += delta * 0.55 * STATE.rotateSpeed;
+            }
+            diamondGroup.position.y = Math.sin(elapsed * 1.4) * 0.035;
+
+            // Keep the optical calibration grid gently oriented behind the camera view so
+            // refractive warping remains visible from any orbit angle
+            const camDir = new THREE.Vector3();
+            camera.getWorldDirection(camDir);
+            backCalibrationGroup.position.copy(camDir).multiplyScalar(3.1);
+            backCalibrationGroup.position.y = 0.05;
+            backCalibrationGroup.lookAt(camera.position.x, 0.05, camera.position.z);
+
+            // Smooth Camera Preset Interpolation
+            if (cameraTween) {
+                cameraTween.progress += delta / cameraTween.duration;
+                const t = Math.min(cameraTween.progress, 1);
+                // Cubic ease-in-out
+                const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+                camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+                controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, ease);
+
+                if (t >= 1) {
+                    cameraTween = null;
+                }
+            }
+
+            controls.update();
+            composer.render();
+        }
+
+        window.onload = () => {
+            // Fade out loader smoothly
+            const loader = document.getElementById('loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 700);
+            }
+            animate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+dist/
+.vite/
+
+# Cloudflare / Wrangler local state (D1, KV, secrets)
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local tooling state
+.claude/
+.impeccable/
+
+# Generated DB backups & dumps
+backups/
+*.zip
+TTTEMP/
+
+# Test code & assets (never published)
+tests/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+coverage/
+*.test.*
+*.spec.*
+*.e2e.*
+
+# Audit tooling: probe/capture scripts hidden, .md reports stay tracked
+UI_UX_AUDIT/**/*.mjs
+UI_UX_AUDIT/evidence/
+UI_UX_AUDIT/*.json
+UI_UX_AUDIT/*.log
+UI_UX_AUDIT/*.err
+scripts/backend-audit-results.json
+
+# Runtime logs
+*.log
+.run-api.log
+
+# Lockfiles are kept (package-lock.json) — uncomment to ignore if preferred
+# package-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp

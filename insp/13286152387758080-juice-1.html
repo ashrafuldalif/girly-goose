@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelloMonday — Store Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #000000;
+    --bg-elevated: #111111;
+    --bg-card: #242424;
+    --bg-white: #ffffff;
+    --bg-tile: #f8f8f8;
+    --border-tile: #e4e4e4;
+    --border-dark: #2e2e2e;
+    --ink-light: #ffffff;
+    --ink-dark: #111111;
+    --ink-muted: #999999;
+    --ink-subtle: #888888;
+    --accent-amber: #d9913a;
+    --accent-amber-hover: #e39e49;
+    --accent-amber-text: #bd782c;
+    --accent-blue: #0789f4;
+    --accent-heart: #e45868;
+    --avatar-gold: #d9ba8f;
+    --radius-card: 20px;
+    --radius-tile: 12px;
+    --radius-pill: 9999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg-page);
+    color: var(--ink-light);
+    font-family: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background-color: var(--bg-elevated);
+    border-radius: var(--radius-card);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 32px;
+    text-decoration: none;
+    color: var(--ink-light);
+  }
+
+  .brand-name {
+    font-size: 16px;
+    line-height: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+
+  .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-item button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 18px;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+    text-align: left;
+  }
+
+  .nav-item button:hover {
+    color: var(--ink-light);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-item button.active {
+    background-color: var(--bg-card);
+    color: var(--ink-light);
+  }
+
+  .store-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background-color: var(--bg-card);
+    border-radius: var(--radius-tile);
+  }
+
+  .store-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--avatar-gold);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .store-meta {
+    min-width: 0;
+  }
+
+  .store-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .store-role {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Main Workspace */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* Top Bar */
+  .topbar {
+    background-color: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .page-title {
+    font-size: 36px;
+    line-height: 39px;
+    font-weight: 400;
+    letter-spacing: -1.3px;
+    color: var(--ink-light);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-box {
+    position: relative;
+    width: 280px;
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 16px 0 40px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-dark);
+    background-color: var(--bg-elevated);
+    color: var(--ink-light);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 150ms ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--accent-amber);
+  }
+
+  .btn-primary {
+    height: 42px;
+    padding: 0 22px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-amber);
+    color: var(--ink-light);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 150ms ease, transform 150ms ease;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-amber-hover);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  /* Metrics Strip */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .metric-card {
+    background-color: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 22px 28px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .metric-label {
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .metric-value {
+    font-size: 32px;
+    line-height: 36px;
+    font-weight: 400;
+    letter-spacing: -1px;
+    color: var(--ink-light);
+  }
+
+  /* Inventory Panel (White Surface) */
+  .inventory-panel {
+    background-color: var(--bg-white);
+    color: var(--ink-dark);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-tile);
+    background-color: var(--bg-white);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--ink-dark);
+  }
+
+  .filter-pill.active {
+    background-color: var(--ink-dark);
+    border-color: var(--ink-dark);
+    color: var(--ink-light);
+  }
+
+  .count-label {
+    font-size: 14px;
+    color: var(--ink-subtle);
+  }
+
+  /* Product Grid */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .product-card {
+    background-color: var(--bg-tile);
+    border: 1px solid var(--border-tile);
+    border-radius: var(--radius-tile);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 180ms ease;
+  }
+
+  .product-card:hover {
+    border-color: var(--ink-dark);
+  }
+
+  .product-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--bg-white);
+  }
+
+  .product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 220ms ease;
+  }
+
+  .product-card:hover .product-media img {
+    transform: scale(1.03);
+  }
+
+  .heart-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 150ms ease, transform 150ms ease;
+  }
+
+  .heart-btn.liked {
+    color: var(--accent-heart);
+  }
+
+  .heart-btn:active {
+    transform: scale(0.92);
+  }
+
+  .product-info {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .product-title {
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--ink-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-price {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    flex-shrink: 0;
+  }
+
+  .product-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-subtle);
+  }
+
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent-amber);
+  }
+
+  .status-dot.reseller::before {
+    background-color: var(--accent-blue);
+  }
+
+  .status-dot.sold::before {
+    background-color: var(--ink-muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background-color: var(--bg-white);
+    color: var(--ink-dark);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 400;
+    letter-spacing: -0.8px;
+  }
+
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-tile);
+    background: transparent;
+    color: var(--ink-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 13px;
+    color: var(--ink-subtle);
+  }
+
+  .form-group input,
+  .form-group select {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-tile);
+    background-color: var(--bg-tile);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--ink-dark);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-ghost {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-tile);
+    background: transparent;
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .product-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      flex-direction: row;
+      align-items: center;
+      padding: 14px 20px;
+    }
+    .brand {
+      padding: 0;
+    }
+    .nav-list {
+      flex-direction: row;
+    }
+    .nav-item span {
+      display: none;
+    }
+    .store-badge {
+      display: none;
+    }
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .metrics-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <a href="#" class="brand" aria-label="HelloMonday">
+        <!-- Pixel Smile Mark -->
+        <svg width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="3" height="3" fill="#ffffff"/>
+          <rect x="11" y="4" width="3" height="3" fill="#ffffff"/>
+          <rect x="3" y="10" width="2" height="2" fill="#ffffff"/>
+          <rect x="5" y="12" width="8" height="2" fill="#ffffff"/>
+          <rect x="13" y="10" width="2" height="2" fill="#ffffff"/>
+        </svg>
+        <span class="brand-name">HelloMonday</span>
+      </a>
+
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button type="button" class="active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Inventory</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Storefront</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Resellers</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>Orders</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="store-badge">
+      <img class="store-avatar" src="https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/9.jpg" alt="Monica's Store avatar">
+      <div class="store-meta">
+        <div class="store-name">Monica's Store</div>
+        <div class="store-role">Verified Seller</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title">Inventory</h1>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search jewelry...">
+        </div>
+        <button type="button" id="openModalBtn" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Product
+        </button>
+      </div>
+    </header>
+
+    <section class="metrics-row" aria-label="Store metrics">
+      <div class="metric-card">
+        <span class="metric-label">Active Listings</span>
+        <span class="metric-value" id="activeCount">8</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Reseller Network</span>
+        <span class="metric-value">12</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Monthly Sales</span>
+        <span class="metric-value">$4,820</span>
+      </div>
+    </section>
+
+    <section class="inventory-panel" aria-label="Product catalog">
+      <div class="panel-header">
+        <div class="filter-pills" role="tablist">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="in-store">In Store</button>
+          <button type="button" class="filter-pill" data-filter="reseller">Reseller</button>
+          <button type="button" class="filter-pill" data-filter="sold">Sold</button>
+        </div>
+        <span class="count-label" id="showingLabel">8 pieces</span>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Add Product</h2>
+      <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="addProductForm">
+      <div class="form-group">
+        <label for="prodName">Piece Name</label>
+        <input type="text" id="prodName" placeholder="e.g. Twisted Gold Cuff" required>
+      </div>
+      <div class="form-group" style="margin-top: 12px;">
+        <label for="prodPrice">Price (USD)</label>
+        <input type="number" id="prodPrice" placeholder="120.00" step="0.01" min="1" required>
+      </div>
+      <div class="form-group" style="margin-top: 12px;">
+        <label for="prodChannel">Channel</label>
+        <select id="prodChannel">
+          <option value="in-store">In Store</option>
+          <option value="reseller">Reseller</option>
+        </select>
+      </div>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button type="button" class="btn-ghost" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn-primary">Save Piece</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const products = [
+    { id: 1, name: "Silver Ring", price: 120.00, status: "in-store", statusLabel: "In Store", liked: true, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/0.jpg" },
+    { id: 2, name: "Gold Bangle", price: 240.00, status: "in-store", statusLabel: "In Store", liked: false, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/1.jpg" },
+    { id: 3, name: "Pendant Necklace", price: 185.00, status: "reseller", statusLabel: "Reseller", liked: true, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/2.jpg" },
+    { id: 4, name: "Hoop Earrings", price: 95.00, status: "in-store", statusLabel: "In Store", liked: false, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/3.jpg" },
+    { id: 5, name: "Gold Chain", price: 310.00, status: "reseller", statusLabel: "Reseller", liked: true, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/4.jpg" },
+    { id: 6, name: "Crystal Brooch", price: 145.00, status: "in-store", statusLabel: "In Store", liked: false, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/5.jpg" },
+    { id: 7, name: "Drop Earrings", price: 110.00, status: "sold", statusLabel: "Sold", liked: false, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/6.jpg" },
+    { id: 8, name: "Gold Necklace", price: 420.00, status: "reseller", statusLabel: "Reseller", liked: true, img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/7.jpg" }
+  ];
+
+  let activeFilter = "all";
+  let searchQuery = "";
+
+  const gridEl = document.getElementById("productGrid");
+  const showingEl = document.getElementById("showingLabel");
+  const activeCountEl = document.getElementById("activeCount");
+  const searchInput = document.getElementById("searchInput");
+
+  function renderProducts() {
+    const filtered = products.filter(p => {
+      const matchesFilter = activeFilter === "all" || p.status === activeFilter;
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesFilter && matchesSearch;
+    });
+
+    showingEl.textContent = `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+    activeCountEl.textContent = products.filter(p => p.status !== "sold").length;
+
+    gridEl.innerHTML = filtered.map(p => `
+      <article class="product-card">
+        <div class="product-media">
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          <button type="button" class="heart-btn ${p.liked ? "liked" : ""}" data-id="${p.id}" aria-label="Toggle wishlist">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="${p.liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="product-info">
+          <span class="product-title">${p.name}</span>
+          <span class="product-price">$${p.price.toFixed(2)}</span>
+        </div>
+        <div class="product-meta">
+          <span class="status-dot ${p.status}">${p.statusLabel}</span>
+          <span>SKU #${String(p.id).padStart(3, "0")}</span>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  gridEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".heart-btn");
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const item = products.find(p => p.id === id);
+    if (item) {
+      item.liked = !item.liked;
+      renderProducts();
+    }
+  });
+
+  document.querySelectorAll(".filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeFilter = pill.dataset.filter;
+      renderProducts();
+    });
+  });
+
+  searchInput.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderProducts();
+  });
+
+  // Modal logic
+  const modal = document.getElementById("addModal");
+  const openBtn = document.getElementById("openModalBtn");
+  const closeBtn = document.getElementById("closeModalBtn");
+  const cancelBtn = document.getElementById("cancelModalBtn");
+  const form = document.getElementById("addProductForm");
+
+  function closeModal() {
+    modal.classList.remove("open");
+    form.reset();
+  }
+
+  openBtn.addEventListener("click", () => modal.classList.add("open"));
+  closeBtn.addEventListener("click", closeModal);
+  cancelBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("prodName").value.trim();
+    const price = parseFloat(document.getElementById("prodPrice").value);
+    const status = document.getElementById("prodChannel").value;
+    if (!name || isNaN(price)) return;
+
+    products.unshift({
+      id: products.length + 1,
+      name,
+      price,
+      status,
+      statusLabel: status === "reseller" ? "Reseller" : "In Store",
+      liked: false,
+      img: "https://tryjuice.ai/api/photos/88fcfa7c-42dc-4133-9bd8-e6289623e6a7/8.jpg"
+    });
+    renderProducts();
+    closeModal();
+  });
+
+  renderProducts();
+</script>
+</body>
+</html>

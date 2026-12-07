@@ -1,0 +1,40 @@
+/* ==========================================================================
+   GIRLY GOOSE — homepage flow
+   The opener lives in editorial.css (.hm-hero); this file keeps the shared
+   home bands, countdown, brand columns, banner strip and image reveal.
+   ========================================================================== */
+
+.rm-home { display: flex; flex-direction: column; }
+.rm-home .rm-editorial, .rm-home .rm-craft, .rm-home .rm-testimonial, .rm-home .rm-newsletter { border-radius: 0; }
+.rm-home-band { padding: var(--space-64) 0; }
+.rm-home-band--tight { padding: var(--space-32) 0; }
+.rm-home-band--stone { background: var(--surface-sunk); }
+.rm-home-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-24); margin-bottom: var(--space-32); flex-wrap: wrap; }
+.rm-home-head h2 { margin: 0; }
+.rm-home-head .rm-link { white-space: nowrap; }
+
+/* countdown for flash sale */
+.rm-countdown { display: flex; gap: var(--space-16); align-items: baseline; }
+.rm-countdown__cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rm-countdown__cell strong { font: 400 26px/30px var(--font-display); color: var(--text-primary); min-width: 44px; }
+.rm-countdown__cell span { font: 500 9px/12px var(--font-body); letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+.rm-countdown__cell + .rm-countdown__cell { border-left: 1px solid var(--border-subtle); padding-left: var(--space-16); }
+
+/* brand showcase */
+.rm-brands { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-24); }
+.rm-brand-card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-32); background: var(--surface-base); border: 1px solid var(--border-subtle); transition: border-color var(--dur-hover) var(--ease); text-decoration: none; color: var(--text-primary); }
+.rm-brand-card:hover { border-color: var(--border-strong); }
+.rm-brand-card h3 { margin: 0; font: 400 26px/34px var(--font-display); }
+.rm-brand-card p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 899px) { .rm-brands { grid-template-columns: 1fr; } .rm-brand-card { padding: var(--space-24); } }
+
+/* secondary banner strip */
+.rm-banner-strip { position: relative; min-height: 340px; display: flex; align-items: flex-end; overflow: hidden; }
+.rm-banner-strip > .rm-media { position: absolute; inset: 0; }
+.rm-banner-strip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(16,15,13,.62), rgba(16,15,13,0) 58%); }
+.rm-banner-strip__copy { position: relative; z-index: 1; padding: var(--space-48); display: flex; flex-direction: column; gap: var(--space-16); align-items: flex-start; max-width: 560px; }
+.rm-banner-strip__copy h2, .rm-banner-strip__copy p { margin: 0; color: #ffffff; }
+
+/* image reveal (clip-path) */
+.rm-img-reveal { clip-path: inset(0 0 0 0); transition: clip-path 1s var(--ease); }
+.rm-img-reveal.is-revealing { clip-path: inset(0 0 100% 0); }

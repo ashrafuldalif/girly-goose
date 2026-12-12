@@ -160,7 +160,7 @@ body:not(:has(.adm)) :is(
 }
 
 /* ---------- 4. Hero — caption, oversized headline, air, one image ---------- */
-.hm-hero { padding-top: clamp(40px, 5.6vw, 96px); background: var(--surface-base); }
+.hm-hero { padding-top: clamp(40px, 5.6vw, 96px); }
 .hm-hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .hm-hero__copy > * { animation: hm-rise 1100ms var(--ease) both; }
 .hm-hero__kicker {

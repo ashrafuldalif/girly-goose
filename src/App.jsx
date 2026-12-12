@@ -10,6 +10,7 @@ import { Login, Register, ForgotPassword, ResetPassword, VerifyEmail } from "./p
 import { NotFound } from "./pages/InfoPage.jsx";
 import { ErrorBoundary } from "./components/ui/Ui.jsx";
 import { CustomCursor } from "./components/ui/CustomCursor.jsx";
+import { DiamondCompanion } from "./components/ui/DiamondCompanion.jsx";
 import { useSite, useAuth } from "./context/AppProvider.jsx";
 import { preloadHeroMedia } from "./utils/preload.js";
 
@@ -134,6 +135,7 @@ export default function App() {
       <Footer />
       <ChatWidget />
       <CustomCursor />
+      <DiamondCompanion />
     </>
   );
 }

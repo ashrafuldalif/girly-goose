@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Cartoon Goose Character Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-cream: #fdeee0;
+      --bg-warm: #f7e0c8;
+      --card-bg: rgba(255, 248, 240, 0.92);
+      --ink-brown: #5c3a2b;
+      --ink-dark: #3d2419;
+      --border-tan: #e5c6ab;
+      --accent-orange: #f59b32;
+      --accent-orange-hover: #e5861c;
+      --accent-pink: #ff9fb2;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #fff6ec 0%, #fdeee0 52%, #f4dcc3 100%);
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      color: var(--ink-brown);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--border-tan);
+      box-shadow: 0 10px 30px -8px rgba(92, 58, 43, 0.16), 0 2px 6px rgba(92, 58, 43, 0.08);
+    }
+
+    .pill-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+      padding: 0.42rem 0.82rem;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-tan);
+      background: #fffdf9;
+      color: var(--ink-brown);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      box-shadow: 0 2px 0 rgba(110, 74, 58, 0.12);
+    }
+
+    .pill-btn:hover {
+      background: #fff3e3;
+      border-color: #d6ab86;
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-orange);
+      border-color: #c97316;
+      color: #2b160a;
+      box-shadow: 0 2px 0 #b86610;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8f634d;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .badge-float {
+      animation: floatBadge 3.5s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Import Map for Three.js v0.170.0 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Header & Camera Presets -->
+  <header class="fixed top-0 left-0 right-0 z-10 pointer-events-none p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+    <!-- Title Badge -->
+    <div class="glass-panel pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#ffaa3b] border-2 border-[#6e4a3a] flex items-center justify-center text-base shadow-sm badge-float">
+        🪿
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold leading-tight text-[#4a2e22]">3D Cartoon Goose</h1>
+        <p class="text-[11px] font-medium text-[#8c624d] leading-tight">Drag to orbit • Scroll to zoom • Click goose to boop!</p>
+      </div>
+    </div>
+
+    <!-- Character Sheet Camera Angles -->
+    <div class="glass-panel pointer-events-auto rounded-2xl px-3 py-2 max-w-full overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8f634d] mr-1 hidden md:inline">Views:</span>
+        <button class="pill-btn active" data-cam="studio">3/4 Studio</button>
+        <button class="pill-btn" data-cam="front">Front</button>
+        <button class="pill-btn" data-cam="left">Left Side</button>
+        <button class="pill-btn" data-cam="right">Right Side</button>
+        <button class="pill-btn" data-cam="back">Back</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottom Floating Studio Controls -->
+  <footer class="fixed bottom-0 left-0 right-0 z-10 pointer-events-none p-3 sm:p-4 flex justify-center">
+    <div class="glass-panel pointer-events-auto rounded-3xl p-3 sm:p-3.5 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-3">
+      
+      <!-- Expressions -->
+      <div>
+        <div class="section-label"><span>😊</span> Expressions &amp; Comic Icons</div>
+        <div class="flex flex-wrap gap-1.5" id="expr-controls">
+          <button class="pill-btn active" data-expr="neutral">❓ Curious</button>
+          <button class="pill-btn" data-expr="happy">♪ Happy</button>
+          <button class="pill-btn" data-expr="shy">♥ Shy</button>
+          <button class="pill-btn" data-expr="angry">💢 Angry</button>
+          <button class="pill-btn" data-expr="surprised">⁉ Surprised</button>
+        </div>
+      </div>
+
+      <!-- Props -->
+      <div>
+        <div class="section-label"><span>🎒</span> Props &amp; Wing Grip</div>
+        <div class="flex flex-wrap gap-1.5" id="prop-controls">
+          <button class="pill-btn active" data-prop="none">None</button>
+          <button class="pill-btn" data-prop="sunglasses">🕶️ Shades</button>
+          <button class="pill-btn" data-prop="knife">🔪 Knife</button>
+          <button class="pill-btn" data-prop="flashlight">🔦 Torch</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div>
+        <div class="section-label"><span>🎬</span> Actions</div>
+        <div class="flex flex-wrap gap-1.5" id="action-controls">
+          <button class="pill-btn active" data-act="idle">Idle</button>
+          <button class="pill-btn" data-act="wave">👋 Wave</button>
+          <button class="pill-btn" data-act="walk">🐾 Waddle</button>
+          <button class="pill-btn" data-act="jump">⬆️ Jump</button>
+          <button class="pill-btn" data-act="dance">🎶 Dance</button>
+          <button class="pill-btn" data-act="spin">🔄 360°</button>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    /**
+     * =========================================================================
+     * 1. SCENE, RENDERER, LIGHTING & CAMERA SETUP
+     * =========================================================================
+     */
+    const container = document.getElementById('canvas-container');
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xfdeee0, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(2.35, 1.85, 4.35);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.24, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.52;
+    controls.minPolarAngle = Math.PI * 0.12;
+    controls.enablePan = false;
+    controls.update();
+
+    // Warm studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xe8c7a8, 1.05);
+    hemiLight.position.set(0, 8, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.35);
+    keyLight.position.set(3.5, 6.2, 4.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 16;
+    const d = 2.8;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffdcb8, 0.65);
+    rimLight.position.set(-4, 3.5, -3.5);
+    scene.add(rimLight);
+
+    /**
+     * =========================================================================
+     * 2. CUSTOM TOON GRADIENT & INVERTED-HULL OUTLINE HELPERS
+     * =========================================================================
+     */
+    function createToonGradient(steps) {
+      const data = new Uint8Array(steps.length * 4);
+      steps.forEach((val, idx) => {
+        data[idx * 4 + 0] = val;
+        data[idx * 4 + 1] = val;
+        data[idx * 4 + 2] = val;
+        data[idx * 4 + 3] = 255;
+      });
+      const tex = new THREE.DataTexture(data, steps.length, 1, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const toonGrad3 = createToonGradient([205, 240, 255]);
+    const toonGradBeak = createToonGradient([195, 232, 255]);
+
+    const MAT = {
+      body: new THREE.MeshToonMaterial({
+        color: 0xfff8ed,
+        gradientMap: toonGrad3
+      }),
+      bellyHighlight: new THREE.MeshToonMaterial({
+        color: 0xfffdf8,
+        gradientMap: toonGrad3
+      }),
+      wingCovert: new THREE.MeshToonMaterial({
+        color: 0xfff5e6,
+        gradientMap: toonGrad3
+      }),
+      featherCrease: new THREE.MeshBasicMaterial({
+        color: 0xd8b89a
+      }),
+      outline: new THREE.MeshBasicMaterial({
+        color: 0x6e4a3a,
+        side: THREE.BackSide
+      }),
+      beak: new THREE.MeshToonMaterial({
+        color: 0xffa838,
+        gradientMap: toonGradBeak
+      }),
+      beakInner: new THREE.MeshBasicMaterial({
+        color: 0xa63c46
+      }),
+      tongue: new THREE.MeshToonMaterial({
+        color: 0xf47280,
+        gradientMap: toonGrad3
+      }),
+      eye: new THREE.MeshBasicMaterial({
+        color: 0x2f1e18
+      }),
+      eyeHighlight: new THREE.MeshBasicMaterial({
+        color: 0xffffff
+      }),
+      cheek: new THREE.MeshBasicMaterial({
+        color: 0xff96ae,
+        transparent: true,
+        opacity: 0.78
+      }),
+      shadesFrame: new THREE.MeshToonMaterial({
+        color: 0xe68d25,
+        gradientMap: toonGradBeak
+      }),
+      shadesLens: new THREE.MeshStandardMaterial({
+        color: 0x241a22,
+        roughness: 0.18,
+        metalness: 0.25
+      }),
+      knifeHandle: new THREE.MeshToonMaterial({
+        color: 0x6e4736,
+        gradientMap: toonGrad3
+      }),
+      knifeBolster: new THREE.MeshStandardMaterial({
+        color: 0xb7c2cc,
+        roughness: 0.28,
+        metalness: 0.65
+      }),
+      knifeBlade: new THREE.MeshStandardMaterial({
+        color: 0xe8eff5,
+        roughness: 0.20,
+        metalness: 0.78
+      }),
+      torchBody: new THREE.MeshToonMaterial({
+        color: 0x525a63,
+        gradientMap: toonGrad3
+      }),
+      torchAccent: new THREE.MeshToonMaterial({
+        color: 0xf59b32,
+        gradientMap: toonGradBeak
+      }),
+      torchLens: new THREE.MeshBasicMaterial({
+        color: 0xfffbe0
+      }),
+      groundShadow: new THREE.MeshBasicMaterial({
+        color: 0xc9a384,
+        transparent: true,
+        opacity: 0.42
+      })
+    };
+
+    function addOutline(mesh, thickness = 0.032, scaleVec = null) {
+      const outlineGeo = mesh.geometry.clone();
+      if (scaleVec) {
+        outlineGeo.scale(scaleVec[0], scaleVec[1], scaleVec[2]);
+      } else {
+        const pos = outlineGeo.attributes.position;
+        const norm = outlineGeo.attributes.normal;
+        for (let i = 0; i < pos.count; i++) {
+          pos.setXYZ(
+            i,
+            pos.getX(i) + norm.getX(i) * thickness,
+            pos.getY(i) + norm.getY(i) * thickness,
+            pos.getZ(i) + norm.getZ(i) * thickness
+          );
+        }
+        outlineGeo.computeVertexNormals();
+      }
+      const outlineMesh = new THREE.Mesh(outlineGeo, MAT.outline);
+      mesh.add(outlineMesh);
+      return outlineMesh;
+    }
+
+    /**
+     * =========================================================================
+     * 3. STUDIO FLOOR & SOFT CONTACT SHADOW
+     * =========================================================================
+     */
+    const floorGroup = new THREE.Group();
+    scene.add(floorGroup);
+
+    const floorDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(3.2, 64),
+      new THREE.MeshToonMaterial({ color: 0xf7e1cc, gradientMap: toonGrad3 })
+    );
+    floorDisc.rotation.x = -Math.PI / 2;
+    floorDisc.receiveShadow = true;
+    floorGroup.add(floorDisc);
+
+    const floorRing = new THREE.Mesh(
+      new THREE.RingGeometry(3.16, 3.22, 64),
+      new THREE.MeshBasicMaterial({ color: 0xdfc0a4, side: THREE.DoubleSide })
+    );
+    floorRing.rotation.x = -Math.PI / 2;
+    floorRing.position.y = 0.002;
+    floorGroup.add(floorRing);
+
+    const contactShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.76, 48),
+      MAT.groundShadow
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.004;
+    contactShadow.scale.set(1.05, 0.92, 1);
+    scene.add(contactShadow);
+
+    /**
+     * =========================================================================
+     * 4. BUILD THE 3D CARTOON GOOSE CHARACTER
+     * =========================================================================
+     */
+    const gooseRoot = new THREE.Group();
+    scene.add(gooseRoot);
+
+    const bodyPivot = new THREE.Group();
+    bodyPivot.position.set(0, 0.24, 0);
+    gooseRoot.add(bodyPivot);
+
+    // A. PLUMP PEAR-SHAPED TORSO & S-CURVE NECK
+    const lathePoints = [
+      new THREE.Vector2(0.00, 0.00),
+      new THREE.Vector2(0.28, 0.01),
+      new THREE.Vector2(0.46, 0.09),
+      new THREE.Vector2(0.56, 0.25),
+      new THREE.Vector2(0.58, 0.44),
+      new THREE.Vector2(0.52, 0.64),
+      new THREE.Vector2(0.41, 0.82),
+      new THREE.Vector2(0.32, 0.98),
+      new THREE.Vector2(0.29, 1.15),
+      new THREE.Vector2(0.28, 1.32),
+      new THREE.Vector2(0.00, 1.35)
+    ];
+    const torsoGeo = new THREE.LatheGeometry(lathePoints, 44);
+    const tPos = torsoGeo.attributes.position;
+    for (let i = 0; i < tPos.count; i++) {
+      let x = tPos.getX(i);
+      let y = tPos.getY(i);
+      let z = tPos.getZ(i);
+
+      x *= 1.04;
+      const lowerWeight = Math.max(0, 1 - y / 0.85);
+      if (z > 0) {
+        z *= 1.08 + lowerWeight * 0.14;
+      } else {
+        z *= 1.12 + lowerWeight * 0.24;
+      }
+
+      const neckFactor = Math.max(0, (y - 0.68) / 0.65);
+      z += Math.pow(neckFactor, 1.45) * 0.11;
+
+      tPos.setXYZ(i, x, y, z);
+    }
+    torsoGeo.computeVertexNormals();
+
+    const torsoMesh = new THREE.Mesh(torsoGeo, MAT.body);
+    torsoMesh.castShadow = true;
+    torsoMesh.receiveShadow = true;
+    addOutline(torsoMesh, 0.032);
+    bodyPivot.add(torsoMesh);
+
+    // Subtle chest fluff tuft detail on front belly
+    const chestFluff = new THREE.Mesh(
+      new THREE.TorusGeometry(0.055, 0.011, 8, 18, Math.PI * 0.85),
+      MAT.featherCrease
+    );
+    chestFluff.position.set(0.02, 0.56, 0.61);
+    chestFluff.rotation.set(0.15, 0.1, Math.PI * 1.08);
+    bodyPivot.add(chestFluff);
+
+    // B. UPTURNED CUTE TAIL TUFT
+    const tailGroup = new THREE.Group();
+    tailGroup.position.set(0, 0.44, -0.64);
+    tailGroup.rotation.x = -0.45;
+    bodyPivot.add(tailGroup);
+
+    const tailMain = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.30, 20), MAT.body);
+    tailMain.rotation.x = -Math.PI * 0.38;
+    tailMain.scale.set(1.15, 1.0, 0.88);
+    tailMain.castShadow = true;
+    addOutline(tailMain, 0.032);
+    tailGroup.add(tailMain);
+
+    const tailLobeL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), MAT.body);
+    tailLobeL.position.set(-0.075, 0.02, -0.02);
+    addOutline(tailLobeL, 0.028);
+    tailGroup.add(tailLobeL);
+
+    const tailLobeR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), MAT.body);
+    tailLobeR.position.set(0.075, 0.02, -0.02);
+    addOutline(tailLobeR, 0.028);
+    tailGroup.add(tailLobeR);
+
+    // C. HEAD PIVOT & CHUBBY CARTOON HEAD
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 1.24, 0.11);
+    bodyPivot.add(headPivot);
+
+    const headGeo = new THREE.SphereGeometry(0.44, 40, 32);
+    const hPos = headGeo.attributes.position;
+    for (let i = 0; i < hPos.count; i++) {
+      let x = hPos.getX(i);
+      let y = hPos.getY(i);
+      let z = hPos.getZ(i);
+
+      const cheekWeight = Math.max(0, -y / 0.44);
+      x *= 1.06 + cheekWeight * 0.11;
+      y *= 0.96;
+      z *= 1.02 + cheekWeight * 0.06;
+
+      hPos.setXYZ(i, x, y, z);
+    }
+    headGeo.computeVertexNormals();
+
+    const headMesh = new THREE.Mesh(headGeo, MAT.body);
+    headMesh.position.set(0, 0.25, 0);
+    headMesh.castShadow = true;
+    headMesh.receiveShadow = true;
+    addOutline(headMesh, 0.032);
+    headPivot.add(headMesh);
+
+    // D. SIGNATURE 3-TUFT HAIR SPROUT ON CROWN
+    const hairGroup = new THREE.Group();
+    hairGroup.position.set(0, 0.66, -0.01);
+    headPivot.add(hairGroup);
+
+    const hairSpecs = [
+      { pos: [-0.042, 0.04, 0.01], rot: [0.05, 0, 0.34], scale: [0.65, 1.45, 0.65] },
+      { pos: [0.012, 0.065, 0.00], rot: [-0.04, 0, -0.14], scale: [0.72, 1.75, 0.72] },
+      { pos: [0.062, 0.035, -0.01], rot: [0.06, 0, -0.46], scale: [0.60, 1.32, 0.60] }
+    ];
+    hairSpecs.forEach((s) => {
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 14), MAT.body);
+      tuft.position.set(...s.pos);
+      tuft.rotation.set(...s.rot);
+      tuft.scale.set(...s.scale);
+      addOutline(tuft, 0.026);
+      hairGroup.add(tuft);
+    });
+
+    /**
+     * E. MULTI-JOINTED ANATOMICAL CARTOON WINGS + ARTICULATED WING-TIP GRIP HAND
+     *
+     * FIX #1: Realistic Cartoon Object Holding (Knife & Flashlight)
+     * - When holding a prop, cartoon birds curl their wing-tip feathers like plump
+     *   feathered fingers around the cylindrical handle/barrel, with an opposable
+     *   thumb-alula feather pressing from the opposite side!
+     * - We build a dedicated `gripHand` rig inside `wristPivot` featuring:
+     *   1. Plump feathered palm cushion at the wing wrist.
+     *   2. Opposable thumb-alula feather that wraps over the top/front of the handle.
+     *   3. Three curled primary grip-feathers (index, middle, ring feather tips)
+     *      sculpted as curved C-arcs with warm brown outlines that physically wrap
+     *      around the cylindrical knife handle or flashlight barrel!
+     *   4. A central `propSocket` positioned right inside the curled feather cylinder
+     *      so handles sit *inside* the clenched wing-feathers rather than glued on top.
+     */
+    function createFeatherBlade(length, width, camber, curveBack) {
+      const shape = new THREE.Shape();
+      const hw = width * 0.5;
+      shape.moveTo(-hw * 0.65, 0);
+      shape.bezierCurveTo(-hw * 1.05, length * 0.35, -hw * 0.95, length * 0.78, 0, length);
+      shape.bezierCurveTo(hw * 0.95, length * 0.78, hw * 1.05, length * 0.35, hw * 0.65, 0);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.026,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 4,
+        bevelSize: 0.011,
+        bevelThickness: 0.011
+      });
+
+      geo.rotateX(Math.PI);
+      geo.translate(0, 0, 0.013);
+
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const t = Math.min(1, Math.max(0, -y / length));
+        const archZ = -Math.pow(t, 1.55) * camber - Math.pow(x / (hw || 1), 2) * 0.012;
+        const sweepZ = -Math.pow(t, 1.8) * curveBack;
+        pos.setZ(i, z + archZ + sweepZ);
+      }
+      geo.computeVertexNormals();
+
+      const bladeGroup = new THREE.Group();
+      const mesh = new THREE.Mesh(geo, MAT.body);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      addOutline(mesh, 0.055, [1.14, 1.045, 1.38]);
+      bladeGroup.add(mesh);
+
+      const creaseCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -length * 0.16, 0.024),
+        new THREE.Vector3(0, -length * 0.48, 0.024 - camber * 0.25),
+        new THREE.Vector3(0, -length * 0.78, 0.024 - camber * 0.62)
+      ]);
+      const creaseMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(creaseCurve, 8, 0.0055, 6, false),
+        MAT.featherCrease
+      );
+      bladeGroup.add(creaseMesh);
+
+      return bladeGroup;
+    }
+
+    /**
+     * Builds a curled cartoon grip-feather finger that wraps around a handle
+     * of radius `wrapRadius` along the local Y axis of `propSocket`.
+     */
+    function createCurledGripFeather(wrapRadius, thickness, arcAngle, sideSign) {
+      const points = [];
+      const segments = 10;
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        const theta = -0.35 + u * arcAngle;
+        const r = wrapRadius + thickness * 0.75 * (1 - u * 0.22);
+        points.push(new THREE.Vector3(
+          sideSign * Math.sin(theta) * r,
+          0,
+          Math.cos(theta) * r
+        ));
+      }
+      const curve = new THREE.CatmullRomCurve3(points);
+      const tubeGeo = new THREE.TubeGeometry(curve, 14, thickness, 10, false);
+
+      // Taper tip slightly for cute feather-finger feel
+      const pos = tubeGeo.attributes.position;
+      const tipCenter = points[points.length - 1];
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        const distToTip = Math.hypot(vx - tipCenter.x, vy - tipCenter.y, vz - tipCenter.z);
+        if (distToTip < thickness * 1.4) {
+          const factor = 0.75 + 0.25 * (distToTip / (thickness * 1.4));
+          pos.setXYZ(
+            i,
+            tipCenter.x + (vx - tipCenter.x) * factor,
+            tipCenter.y + (vy - tipCenter.y) * factor,
+            tipCenter.z + (vz - tipCenter.z) * factor
+          );
+        }
+      }
+      tubeGeo.computeVertexNormals();
+
+      const featherMesh = new THREE.Mesh(tubeGeo, MAT.body);
+      featherMesh.castShadow = true;
+      addOutline(featherMesh, 0.014);
+
+      // Rounded tip cap so the end of the curled feather looks plush & solid
+      const tipCap = new THREE.Mesh(new THREE.SphereGeometry(thickness * 0.82, 12, 10), MAT.body);
+      tipCap.position.copy(tipCenter);
+      addOutline(tipCap, 0.013);
+      featherMesh.add(tipCap);
+
+      return featherMesh;
+    }
+
+    function createCartoonWing(side) {
+      // 1. Shoulder Joint
+      const shoulderPivot = new THREE.Group();
+      shoulderPivot.position.set(side * 0.50, 0.76, -0.02);
+
+      const shoulderCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.19, 22, 18),
+        MAT.body
+      );
+      shoulderCap.scale.set(0.68, 1.15, 1.05);
+      shoulderCap.position.set(side * 0.02, -0.04, -0.02);
+      shoulderCap.castShadow = true;
+      addOutline(shoulderCap, 0.045, [1.14, 1.06, 1.08]);
+      shoulderPivot.add(shoulderCap);
+
+      // Upper arm / Humeral covert section
+      const upperArmGeo = new THREE.SphereGeometry(0.20, 24, 20);
+      const uPos = upperArmGeo.attributes.position;
+      for (let i = 0; i < uPos.count; i++) {
+        let x = uPos.getX(i);
+        let y = uPos.getY(i);
+        let z = uPos.getZ(i);
+        const normY = Math.min(1, Math.max(0, (0.20 - y) / 0.40));
+        x *= 0.48;
+        y *= 1.32;
+        z *= 1.08;
+        x -= side * Math.pow(normY, 1.6) * 0.028;
+        z -= Math.pow(normY, 1.4) * 0.045;
+        uPos.setXYZ(i, x, y, z);
+      }
+      upperArmGeo.computeVertexNormals();
+
+      const upperArmMesh = new THREE.Mesh(upperArmGeo, MAT.wingCovert);
+      upperArmMesh.position.set(side * 0.065, -0.17, -0.03);
+      upperArmMesh.castShadow = true;
+      addOutline(upperArmMesh, 0.046, [1.16, 1.045, 1.07]);
+      shoulderPivot.add(upperArmMesh);
+
+      // 2. Forearm / Elbow Joint
+      const forearmPivot = new THREE.Group();
+      forearmPivot.position.set(side * 0.068, -0.28, -0.03);
+      shoulderPivot.add(forearmPivot);
+
+      const covertPadGeo = new THREE.SphereGeometry(0.185, 22, 18);
+      const cPos = covertPadGeo.attributes.position;
+      for (let i = 0; i < cPos.count; i++) {
+        let x = cPos.getX(i);
+        let y = cPos.getY(i);
+        let z = cPos.getZ(i);
+        const normY = Math.min(1, Math.max(0, (0.185 - y) / 0.37));
+        x *= 0.42;
+        y *= 1.05;
+        z *= 1.18;
+        x -= side * Math.pow(normY, 1.5) * 0.025;
+        cPos.setXYZ(i, x, y, z);
+      }
+      covertPadGeo.computeVertexNormals();
+      const covertPad = new THREE.Mesh(covertPadGeo, MAT.body);
+      covertPad.position.set(side * 0.008, -0.07, -0.02);
+      covertPad.castShadow = true;
+      addOutline(covertPad, 0.048, [1.18, 1.06, 1.08]);
+      forearmPivot.add(covertPad);
+
+      // 3. Wrist / Layered Feather Fan Group
+      const wristPivot = new THREE.Group();
+      wristPivot.position.set(side * 0.005, -0.11, -0.01);
+      forearmPivot.add(wristPivot);
+
+      // Open-wing primary feathers (visible when not gripping a prop)
+      const openFeathersGroup = new THREE.Group();
+      wristPivot.add(openFeathersGroup);
+
+      const feathers = [];
+      const primarySpecs = [
+        { len: 0.25, wid: 0.135, zOff:  0.105, yOff: -0.01, xOff: side * 0.014, basePitch:  0.24, spreadMult:  1.15, camber: 0.032 },
+        { len: 0.29, wid: 0.148, zOff: -0.005, yOff: -0.02, xOff: side * 0.006, basePitch: -0.04, spreadMult:  0.10, camber: 0.038 },
+        { len: 0.26, wid: 0.138, zOff: -0.115, yOff: -0.01, xOff: -side * 0.004, basePitch: -0.32, spreadMult: -1.10, camber: 0.035 }
+      ];
+
+      primarySpecs.forEach((spec, idx) => {
+        const fPivot = new THREE.Group();
+        fPivot.position.set(spec.xOff, spec.yOff, spec.zOff);
+        fPivot.rotation.y = side * (Math.PI * 0.44);
+        fPivot.rotation.z = side * spec.basePitch;
+
+        const blade = createFeatherBlade(spec.len, spec.wid, spec.camber, 0.025);
+        fPivot.add(blade);
+        openFeathersGroup.add(fPivot);
+
+        feathers.push({
+          pivot: fPivot,
+          blade,
+          basePitch: spec.basePitch,
+          spreadMult: spec.spreadMult,
+          idx
+        });
+      });
+
+      const alula = createFeatherBlade(0.14, 0.088, 0.018, 0.01);
+      alula.position.set(side * 0.016, 0.02, 0.125);
+      alula.rotation.y = side * (Math.PI * 0.42);
+      alula.rotation.z = side * 0.38;
+      openFeathersGroup.add(alula);
+
+      // 4. Articulated Cartoon Wing-Tip Grip Hand (Engages when holding Knife or Torch!)
+      const gripHandGroup = new THREE.Group();
+      gripHandGroup.position.set(side * 0.025, -0.13, 0.075);
+      gripHandGroup.visible = false;
+      wristPivot.add(gripHandGroup);
+
+      // Plump feathered palm cushion connecting the wrist seamlessly to the curled grip
+      const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 16), MAT.body);
+      palmPad.scale.set(0.85, 1.25, 1.05);
+      palmPad.position.set(-side * 0.02, 0.01, -0.038);
+      palmPad.castShadow = true;
+      addOutline(palmPad, 0.022);
+      gripHandGroup.add(palmPad);
+
+      // Prop socket centered right inside the curled feather ring
+      const propSocket = new THREE.Group();
+      propSocket.position.set(side * 0.012, -0.01, 0.018);
+      gripHandGroup.add(propSocket);
+
+      // 3 Curled Primary Grip Feathers wrapping around the handle from the outer wing side
+      const gripFingers = [];
+      [-0.044, 0.0, 0.044].forEach((yOff, idx) => {
+        const finger = createCurledGripFeather(
+          0.036,
+          idx === 1 ? 0.022 : 0.020,
+          Math.PI * 1.18,
+          side
+        );
+        finger.position.set(0, yOff, 0);
+        propSocket.add(finger);
+        gripFingers.push(finger);
+      });
+
+      // Opposable Thumb-Alula Feather wrapping from the inner/opposite side over the handle!
+      const thumbFeather = createCurledGripFeather(0.036, 0.020, Math.PI * 0.88, -side);
+      thumbFeather.position.set(0, 0.036, 0.004);
+      thumbFeather.rotation.x = 0.22;
+      propSocket.add(thumbFeather);
+
+      // Trailing decorative wing-tip tail feathers behind the fist so the wing silhouette stays lush
+      const backWingTuft = createFeatherBlade(0.19, 0.11, 0.025, 0.02);
+      backWingTuft.position.set(-side * 0.01, 0.03, -0.08);
+      backWingTuft.rotation.set(0.35, side * Math.PI * 0.45, -side * 0.35);
+      gripHandGroup.add(backWingTuft);
+
+      return {
+        shoulder: shoulderPivot,
+        forearm: forearmPivot,
+        wrist: wristPivot,
+        openFeathersGroup,
+        gripHandGroup,
+        gripFingers,
+        thumbFeather,
+        feathers,
+        alula,
+        socket: propSocket,
+        side
+      };
+    }
+
+    const leftWing = createCartoonWing(-1);  // Goose's anatomical right (viewer's left)
+    const rightWing = createCartoonWing(1);  // Goose's anatomical left (viewer's right)
+    bodyPivot.add(leftWing.shoulder, rightWing.shoulder);
+
+    // F. CUTE WEBBED ORANGE FEET
+    function createWebbedFoot(side) {
+      const footPivot = new THREE.Group();
+      footPivot.position.set(side * 0.21, 0.24, 0.04);
+
+      const ankle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.052, 0.058, 0.20, 16),
+        MAT.beak
+      );
+      ankle.position.set(0, -0.10, -0.02);
+      ankle.castShadow = true;
+      addOutline(ankle, 0.024);
+      footPivot.add(ankle);
+
+      const footShape = new THREE.Shape();
+      footShape.moveTo(-0.06, -0.05);
+      footShape.lineTo(-0.15, 0.14);
+      footShape.quadraticCurveTo(-0.11, 0.18, -0.06, 0.15);
+      footShape.quadraticCurveTo(0.0, 0.19, 0.06, 0.15);
+      footShape.quadraticCurveTo(0.11, 0.18, 0.15, 0.14);
+      footShape.lineTo(0.06, -0.05);
+      footShape.quadraticCurveTo(0.0, -0.09, -0.06, -0.05);
+
+      const padGeo = new THREE.ExtrudeGeometry(footShape, {
+        depth: 0.032,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.014,
+        bevelThickness: 0.014
+      });
+      padGeo.rotateX(Math.PI / 2);
+      const padMesh = new THREE.Mesh(padGeo, MAT.beak);
+      padMesh.position.set(0, -0.19, 0.04);
+      padMesh.castShadow = true;
+      addOutline(padMesh, 0.026);
+      footPivot.add(padMesh);
+
+      return footPivot;
+    }
+
+    const leftFoot = createWebbedFoot(-1);
+    const rightFoot = createWebbedFoot(1);
+    gooseRoot.add(leftFoot, rightFoot);
+
+    /**
+     * =========================================================================
+     * 5. FACIAL FEATURES (EYES, BLUSH CHEEKS, BEAK) & FLOATING COMIC HEAD ICONS
+     * =========================================================================
+     */
+    const faceGroup = new THREE.Group();
+    faceGroup.position.set(0, 0.23, 0.42);
+    headPivot.add(faceGroup);
+
+    function createEye(side) {
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(side * 0.165, 0.055, 0.01);
+      eyeGroup.rotation.y = side * 0.24;
+
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.042, 20, 16), MAT.eye);
+      pupil.scale.set(0.95, 1.12, 0.55);
+      eyeGroup.add(pupil);
+
+      const catchlight = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), MAT.eyeHighlight);
+      catchlight.position.set(-0.013, 0.016, 0.02);
+      pupil.add(catchlight);
+
+      const happyArc = new THREE.Mesh(
+        new THREE.TorusGeometry(0.038, 0.011, 10, 20, Math.PI),
+        MAT.eye
+      );
+      happyArc.position.set(0, -0.005, 0.015);
+      happyArc.visible = false;
+      eyeGroup.add(happyArc);
+
+      const brow = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.009, 0.055, 6, 10),
+        MAT.eye
+      );
+      brow.rotation.z = Math.PI / 2;
+      brow.position.set(0, 0.068, 0.018);
+      brow.visible = false;
+      eyeGroup.add(brow);
+
+      return { group: eyeGroup, pupil, happyArc, brow };
+    }
+
+    const leftEye = createEye(-1);
+    const rightEye = createEye(1);
+    faceGroup.add(leftEye.group, rightEye.group);
+
+    function createCheek(side) {
+      const cheekGroup = new THREE.Group();
+      cheekGroup.position.set(side * 0.275, -0.035, -0.035);
+      cheekGroup.rotation.y = side * 0.48;
+
+      const blush = new THREE.Mesh(new THREE.CircleGeometry(0.068, 24), MAT.cheek);
+      blush.scale.set(1.22, 0.86, 1);
+      cheekGroup.add(blush);
+
+      const shyLines = new THREE.Group();
+      shyLines.visible = false;
+      [-0.025, 0, 0.025].forEach((offset) => {
+        const line = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.009, 0.036),
+          new THREE.MeshBasicMaterial({ color: 0xe35d79 })
+        );
+        line.position.set(offset, 0, 0.003);
+        line.rotation.z = -0.25;
+        shyLines.add(line);
+      });
+      cheekGroup.add(shyLines);
+
+      return { group: cheekGroup, blush, shyLines };
+    }
+
+    const leftCheek = createCheek(-1);
+    const rightCheek = createCheek(1);
+    faceGroup.add(leftCheek.group, rightCheek.group);
+    const cheeks = [leftCheek, rightCheek];
+
+    // Sculpted Duck/Goose Beak
+    const beakGroup = new THREE.Group();
+    beakGroup.position.set(0, -0.03, 0.03);
+    faceGroup.add(beakGroup);
+
+    const upperBeakGeo = new THREE.SphereGeometry(0.135, 28, 22);
+    const ubPos = upperBeakGeo.attributes.position;
+    for (let i = 0; i < ubPos.count; i++) {
+      let x = ubPos.getX(i);
+      let y = ubPos.getY(i);
+      let z = ubPos.getZ(i);
+
+      x *= 1.18;
+      y *= 0.56;
+      z *= 1.48;
+      if (z > 0) {
+        x *= 1 - (z / 0.22) * 0.22;
+        y -= Math.pow(z / 0.22, 2) * 0.018;
+      }
+      ubPos.setXYZ(i, x, y, z);
+    }
+    upperBeakGeo.computeVertexNormals();
+
+    const upperBeak = new THREE.Mesh(upperBeakGeo, MAT.beak);
+    upperBeak.position.set(0, 0.018, 0.075);
+    upperBeak.castShadow = true;
+    addOutline(upperBeak, 0.024);
+    beakGroup.add(upperBeak);
+
+    const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), MAT.eye);
+    nostrilL.position.set(-0.035, 0.055, 0.13);
+    nostrilL.scale.set(0.8, 0.6, 1.3);
+    const nostrilR = nostrilL.clone();
+    nostrilR.position.x = 0.035;
+    beakGroup.add(nostrilL, nostrilR);
+
+    const lowerBeakPivot = new THREE.Group();
+    lowerBeakPivot.position.set(0, -0.005, 0.02);
+    beakGroup.add(lowerBeakPivot);
+
+    const lowerBeakGeo = new THREE.SphereGeometry(0.115, 24, 18);
+    lowerBeakGeo.scale(1.12, 0.44, 1.38);
+    const lowerBeak = new THREE.Mesh(lowerBeakGeo, MAT.beak);
+    lowerBeak.position.set(0, -0.01, 0.055);
+    addOutline(lowerBeak, 0.022);
+    lowerBeakPivot.add(lowerBeak);
+
+    const mouthInner = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 18, 14),
+      MAT.beakInner
+    );
+    mouthInner.scale.set(1.05, 0.55, 1.15);
+    mouthInner.position.set(0, 0.008, 0.052);
+    lowerBeakPivot.add(mouthInner);
+
+    const tongueMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.058, 16, 12),
+      MAT.tongue
+    );
+    tongueMesh.scale.set(1.0, 0.45, 1.1);
+    tongueMesh.position.set(0, 0.004, 0.068);
+    lowerBeakPivot.add(tongueMesh);
+
+    /**
+     * FIX #3: Expressive Floating Cartoon Comic Head Icons
+     * - High-resolution procedural canvas textures drawn in matching hand-inked
+     *   comic book style (bold warm-brown `#5c3a2b` outlines, cel shading, motion dashes,
+     *   sparkles, `⁉` / `‼️`, `💢` + stress dashes, `♪ ♫` + sparkles, `♥` + sweat/blush dashes, `❓`).
+     * - Attached to an anchor above `headPivot` and oriented to face the camera cleanly
+     *   from every angle with squash-and-stretch pop-in spring animations!
+     */
+    function createComicIconTexture(drawFn) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      drawFn(ctx, canvas.width, canvas.height);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function drawSparkle(ctx, x, y, r, fill = '#ffe875') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.34;
+        const ang = (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#5c3a2b';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMotionDash(ctx, x1, y1, x2, y2, w1 = 10, w2 = 3, fill = '#fff0b8') {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      ctx.beginPath();
+      ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
+      ctx.lineTo(x2 + nx * w2, y2 + ny * w2);
+      ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
+      ctx.lineTo(x1 - nx * w1, y1 - ny * w1);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = '#5c3a2b';
+      ctx.stroke();
+    }
+
+    const comicTextures = {
+      // Surprised: Classic "⁉" + "‼️" + impact motion dashes & sparkles
+      surprised: createComicIconTexture((ctx) => {
+        // Left "!?" cluster
+        ctx.save();
+        ctx.translate(148, 128);
+        ctx.rotate(-0.22);
+        ctx.font = '900 126px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.strokeText('!?', 0, 0);
+        const gradL = ctx.createLinearGradient(0, -60, 0, 60);
+        gradL.addColorStop(0, '#ff6b5b');
+        gradL.addColorStop(1, '#e63946');
+        ctx.fillStyle = gradL;
+        ctx.fillText('!?', 0, 0);
+        // Gloss highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-28, -32, 6, 16, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Right "!!" cluster
+        ctx.save();
+        ctx.translate(366, 128);
+        ctx.rotate(0.22);
+        ctx.font = '900 126px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.strokeText('!!', 0, 0);
+        const gradR = ctx.createLinearGradient(0, -60, 0, 60);
+        gradR.addColorStop(0, '#ffd15c');
+        gradR.addColorStop(1, '#ff7b39');
+        ctx.fillStyle = gradR;
+        ctx.fillText('!!', 0, 0);
+        ctx.restore();
+
+        // Impact dashes & comic sparkles
+        drawMotionDash(ctx, 72, 166, 26, 152, 9, 2);
+        drawMotionDash(ctx, 440, 166, 486, 152, 9, 2);
+        drawMotionDash(ctx, 218, 86, 206, 42, 7, 2);
+        drawMotionDash(ctx, 294, 86, 306, 42, 7, 2);
+        drawSparkle(ctx, 256, 46, 18, '#fff29c');
+        drawSparkle(ctx, 64, 206, 12, '#fff29c');
+      }),
+
+      // Angry: Classic comic vein pop + sharp diagonal stress dashes & steam puffs
+      angry: createComicIconTexture((ctx) => {
+        // Comic anger vein symbol (4 curved right-angles)
+        ctx.save();
+        ctx.translate(345, 118);
+        const drawVeinCorner = (rot) => {
+          ctx.save();
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(14, 42);
+          ctx.quadraticCurveTo(14, 14, 42, 14);
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = '#5c3a2b';
+          ctx.stroke();
+          ctx.lineWidth = 9;
+          ctx.strokeStyle = '#ff4d5a';
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawVeinCorner(0);
+        drawVeinCorner(Math.PI / 2);
+        drawVeinCorner(Math.PI);
+        drawVeinCorner(-Math.PI / 2);
+        ctx.restore();
+
+        // Left sharp anger stress dashes "//"
+        drawMotionDash(ctx, 168, 156, 124, 96, 10, 3, '#ff6b6b');
+        drawMotionDash(ctx, 134, 174, 94, 124, 9, 2.5, '#ff9e7d');
+        drawMotionDash(ctx, 240, 102, 234, 52, 8, 2, '#ffd166');
+
+        // Cartoon steam puff cloud on top-left
+        ctx.save();
+        ctx.translate(186, 66);
+        ctx.beginPath();
+        ctx.arc(-18, 6, 16, 0, Math.PI * 2);
+        ctx.arc(0, -4, 21, 0, Math.PI * 2);
+        ctx.arc(20, 6, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff9f2';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.stroke();
+        ctx.restore();
+      }),
+
+      // Happy: Bouncing musical notes "♪ ♫", golden sparkles & joyful lines
+      happy: createComicIconTexture((ctx) => {
+        // Left single eighth note ♪
+        ctx.save();
+        ctx.translate(152, 128);
+        ctx.rotate(-0.18);
+        ctx.font = '900 112px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.strokeText('♪', 0, 0);
+        ctx.fillStyle = '#ffbe3b';
+        ctx.fillText('♪', 0, 0);
+        ctx.restore();
+
+        // Right beamed note ♫
+        ctx.save();
+        ctx.translate(362, 122);
+        ctx.rotate(0.16);
+        ctx.font = '900 108px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.strokeText('♫', 0, 0);
+        ctx.fillStyle = '#ff7aa2';
+        ctx.fillText('♫', 0, 0);
+        ctx.restore();
+
+        // Happy crown sparkles & festive ticks
+        drawSparkle(ctx, 256, 64, 22, '#ffe66d');
+        drawSparkle(ctx, 94, 84, 14, '#ffd166');
+        drawSparkle(ctx, 422, 82, 14, '#ffd166');
+        drawMotionDash(ctx, 215, 108, 202, 74, 6, 2, '#ffe66d');
+        drawMotionDash(ctx, 297, 108, 310, 74, 6, 2, '#ffe66d');
+      }),
+
+      // Shy: Cute floating pink hearts ♥, bashful sweat drop & flutter dashes
+      shy: createComicIconTexture((ctx) => {
+        const drawHeart = (x, y, size, rot, color) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.scale(size, size);
+          ctx.beginPath();
+          ctx.moveTo(0, 14);
+          ctx.bezierCurveTo(-24, -6, -34, -28, -14, -36);
+          ctx.bezierCurveTo(-3, -40, 0, -28, 0, -24);
+          ctx.bezierCurveTo(0, -28, 3, -40, 14, -36);
+          ctx.bezierCurveTo(34, -28, 24, -6, 0, 14);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 6.5 / size;
+          ctx.strokeStyle = '#5c3a2b';
+          ctx.stroke();
+          // Shine dot
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.beginPath();
+          ctx.arc(-11, -22, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawHeart(160, 134, 1.35, -0.22, '#ff85a1');
+        drawHeart(258, 76, 1.05, 0.08, '#ffb3c6');
+        drawHeart(354, 126, 1.25, 0.24, '#ff7096');
+
+        // Cute anime sweat drop on the side
+        ctx.save();
+        ctx.translate(418, 166);
+        ctx.rotate(0.15);
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.bezierCurveTo(16, -2, 18, 18, 0, 22);
+        ctx.bezierCurveTo(-18, 18, -16, -2, 0, -24);
+        ctx.closePath();
+        ctx.fillStyle = '#8ce0ff';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.stroke();
+        ctx.restore();
+
+        drawSparkle(ctx, 102, 92, 13, '#ffd6e0');
+      }),
+
+      // Curious (Neutral): Tilted inquisitive "?" + subtle thought ticks
+      neutral: createComicIconTexture((ctx) => {
+        ctx.save();
+        ctx.translate(332, 122);
+        ctx.rotate(0.24);
+        ctx.font = '900 124px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#5c3a2b';
+        ctx.strokeText('?', 0, 0);
+        const gradQ = ctx.createLinearGradient(0, -55, 0, 55);
+        gradQ.addColorStop(0, '#ffd166');
+        gradQ.addColorStop(1, '#f59b32');
+        ctx.fillStyle = gradQ;
+        ctx.fillText('?', 0, 0);
+        ctx.restore();
+
+        // Subtle curious motion ticks
+        drawMotionDash(ctx, 276, 98, 256, 70, 6.5, 2, '#fff0b8');
+        drawMotionDash(ctx, 384, 104, 408, 82, 6.5, 2, '#fff0b8');
+        drawSparkle(ctx, 186, 114, 13, '#ffe885');
+      })
+    };
+
+    const headIconAnchor = new THREE.Group();
+    headIconAnchor.position.set(0, 0.86, 0.02);
+    headPivot.add(headIconAnchor);
+
+    const headIconMat = new THREE.SpriteMaterial({
+      map: comicTextures.neutral,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false
+    });
+    const headIconSprite = new THREE.Sprite(headIconMat);
+    headIconSprite.renderOrder = 20;
+    headIconSprite.scale.set(1.08, 0.54, 1);
+    headIconAnchor.add(headIconSprite);
+
+    /**
+     * =========================================================================
+     * 6. EQUIPABLE PROPS (SUNGLASSES, GRIPPED KNIFE, MR. BEAN SPREADING TORCH)
+     * =========================================================================
+     */
+    const sunglassesGroup = new THREE.Group();
+    sunglassesGroup.position.set(0, 0.285, 0.445);
+    sunglassesGroup.visible = false;
+    headPivot.add(sunglassesGroup);
+
+    [-0.165, 0.165].forEach((lx) => {
+      const lensHolder = new THREE.Group();
+      lensHolder.position.set(lx, 0, 0);
+      lensHolder.rotation.y = Math.sign(lx) * 0.22;
+
+      const frame = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.017, 14, 28), MAT.shadesFrame);
+      addOutline(frame, 0.012);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.092, 28), MAT.shadesLens);
+      lens.position.z = 0.004;
+
+      const glint = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.055, 0.014),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+      );
+      glint.position.set(-0.022, 0.028, 0.008);
+      glint.rotation.z = 0.65;
+
+      lensHolder.add(frame, lens, glint);
+      sunglassesGroup.add(lensHolder);
+    });
+
+    const bridge = new THREE.Mesh(
+      new THREE.TorusGeometry(0.042, 0.013, 10, 18, Math.PI),
+      MAT.shadesFrame
+    );
+    bridge.position.set(0, 0.015, 0.028);
+    sunglassesGroup.add(bridge);
+
+    [-1, 1].forEach((side) => {
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.255, 0.01, -0.02),
+        new THREE.Vector3(side * 0.43, 0.015, -0.18),
+        new THREE.Vector3(side * 0.44, -0.015, -0.36)
+      ]);
+      const arm = new THREE.Mesh(
+        new THREE.TubeGeometry(armCurve, 14, 0.012, 8, false),
+        MAT.shadesFrame
+      );
+      addOutline(arm, 0.008);
+      sunglassesGroup.add(arm);
+    });
+
+    // --- Kitchen Knife (Held inside Left Wing's Curled Feather Grip) ---
+    const knifeGroup = new THREE.Group();
+    knifeGroup.visible = false;
+    // Slight natural forward tilt in the hand
+    knifeGroup.rotation.x = 0.34;
+    knifeGroup.rotation.z = -0.14;
+    leftWing.socket.add(knifeGroup);
+
+    // Handle sits cleanly inside y = [-0.09, +0.09] where the 3 grip feathers wrap around it!
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.19, 16), MAT.knifeHandle);
+    addOutline(handle, 0.014);
+    knifeGroup.add(handle);
+
+    // Pommel cap at bottom of handle
+    const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), MAT.knifeHandle);
+    pommel.position.y = -0.095;
+    addOutline(pommel, 0.013);
+    knifeGroup.add(pommel);
+
+    // Metallic bolster guard right above the top grip feather
+    const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.033, 0.022, 16), MAT.knifeBolster);
+    bolster.position.y = 0.096;
+    addOutline(bolster, 0.012);
+    knifeGroup.add(bolster);
+
+    // Handle rivets visible between the curled feathers
+    [-0.022, 0.022].forEach((ry) => {
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 8), MAT.knifeBolster);
+      rivet.position.set(0, ry, 0.031);
+      knifeGroup.add(rivet);
+    });
+
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.042, 0.105);
+    bladeShape.lineTo(0.042, 0.105);
+    bladeShape.lineTo(0.042, 0.31);
+    bladeShape.quadraticCurveTo(0.040, 0.44, -0.042, 0.46);
+    bladeShape.closePath();
+
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+      depth: 0.012,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.004,
+      bevelThickness: 0.004
+    });
+    bladeGeo.translate(0, 0, -0.006);
+    const bladeMesh = new THREE.Mesh(bladeGeo, MAT.knifeBlade);
+    bladeMesh.castShadow = true;
+    addOutline(bladeMesh, 0.014);
+    knifeGroup.add(bladeMesh);
+
+    /**
+     * --- Flashlight / Torch (Held inside Left Wing's Curled Feather Grip) ---
+     * FIX #2: "Mr. Bean Cartoon" Spreading Volumetric Light Cone!
+     * - Previously, `ConeGeometry(0.36, 1.35)` put the WIDE radius at the lens
+     *   and pinched down to `0` radius at the far end!
+     * - Now we use a truncated cone (`CylinderGeometry(radiusTop, radiusBottom, length, ...)`):
+     *   - `radiusTop = 0.056` (narrow, matching the flashlight lens right at `y = 0.21`)
+     *   - `radiusBottom = 0.88` (wide, flaring dramatically outward over `length = 2.65`!)
+     * - Combined with a custom soft volumetric shader material that:
+     *   1. Starts bright warm golden-white right at the flashlight lens (`vUv.y = 1.0`)
+     *   2. Smoothly fades out in alpha toward the wide far end (`vUv.y = 0.0`) so there
+     *      is never a harsh cut-off edge
+     *   3. Adds subtle Mr. Bean cartoon volumetric light streaks and soft Fresnel edge falloff
+     *   4. Casts a real `SpotLight` + a soft glowing floor light pool onto the studio disc!
+     */
+    const torchGroup = new THREE.Group();
+    torchGroup.rotation.x = Math.PI * 0.56;
+    torchGroup.visible = false;
+    leftWing.socket.add(torchGroup);
+
+    // Barrel sits cleanly inside y = [-0.11, +0.11] wrapped by the curled wing feathers
+    const torchBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.034, 0.24, 18), MAT.torchBody);
+    addOutline(torchBarrel, 0.015);
+    torchGroup.add(torchBarrel);
+
+    // Tail cap
+    const torchTailCap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.035, 0.03, 18), MAT.torchAccent);
+    torchTailCap.position.y = -0.125;
+    addOutline(torchTailCap, 0.014);
+    torchGroup.add(torchTailCap);
+
+    // Thumb switch button right beside the thumb-alula feather
+    const torchSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.034, 0.016), MAT.torchAccent);
+    torchSwitch.position.set(0.034, 0.055, 0.018);
+    addOutline(torchSwitch, 0.009);
+    torchGroup.add(torchSwitch);
+
+    // Flared reflector head
+    const torchHead = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.038, 0.085, 20), MAT.torchBody);
+    torchHead.position.y = 0.16;
+    addOutline(torchHead, 0.015);
+    torchGroup.add(torchHead);
+
+    // Glowing lens disc
+    const torchLens = new THREE.Mesh(new THREE.CircleGeometry(0.054, 24), MAT.torchLens);
+    torchLens.rotation.x = -Math.PI / 2;
+    torchLens.position.y = 0.204;
+    torchGroup.add(torchLens);
+
+    // Spreading Volumetric Beam (Narrow at lens y = 0.204, Wide at far end y = 2.85)
+    const beamLength = 2.65;
+    const beamStartRadius = 0.056;
+    const beamEndRadius = 0.92;
+    // CylinderGeometry: radiusTop is at +Y (far end), radiusBottom is at -Y (near lens)
+    const beamGeo = new THREE.CylinderGeometry(
+      beamEndRadius,
+      beamStartRadius,
+      beamLength,
+      44,
+      1,
+      true
+    );
+    beamGeo.translate(0, beamLength * 0.5 + 0.202, 0);
+
+    const beamShaderMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uColorNear: { value: new THREE.Color(0xfffbe0) },
+        uColorFar: { value: new THREE.Color(0xffe07d) },
+        uIntensity: { value: 0.62 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
+        void main() {
+          vUv = uv;
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPos.xyz;
+          vNormalView = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColorNear;
+        uniform vec3 uColorFar;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
+
+        void main() {
+          // vUv.y = 0.0 at the flashlight lens, 1.0 at the wide far end
+          float distFade = pow(1.0 - vUv.y, 1.65);
+          // Smooth entry right at the lens rim
+          float nearEntry = smoothstep(0.0, 0.04, vUv.y);
+
+          // Soft cylindrical edge falloff so beam edges look airy & volumetric
+          vec3 viewDir = normalize(vViewPos);
+          float edgeSoftness = pow(abs(dot(vNormalView, viewDir)), 1.35);
+
+          // Subtle Mr. Bean cartoon light rays along the cone circumference
+          float angle = vUv.x * 6.2831853;
+          float rays = 0.86 + 0.14 * sin(angle * 7.0 + uTime * 1.4) * cos(angle * 3.0 - uTime * 0.9);
+
+          vec3 col = mix(uColorNear, uColorFar, smoothstep(0.0, 0.75, vUv.y));
+          float alpha = distFade * nearEntry * edgeSoftness * rays * uIntensity;
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+
+    const beamCone = new THREE.Mesh(beamGeo, beamShaderMat);
+    torchGroup.add(beamCone);
+
+    // Inner brighter core beam for extra punch near the lens
+    const coreBeamGeo = new THREE.CylinderGeometry(
+      beamEndRadius * 0.48,
+      beamStartRadius * 0.72,
+      beamLength * 0.72,
+      32,
+      1,
+      true
+    );
+    coreBeamGeo.translate(0, beamLength * 0.36 + 0.202, 0);
+    const coreBeamMat = beamShaderMat.clone();
+    coreBeamMat.uniforms = {
+      uTime: { value: 0 },
+      uColorNear: { value: new THREE.Color(0xffffff) },
+      uColorFar: { value: new THREE.Color(0xfff1a8) },
+      uIntensity: { value: 0.42 }
+    };
+    const coreBeamMesh = new THREE.Mesh(coreBeamGeo, coreBeamMat);
+    torchGroup.add(coreBeamMesh);
+
+    // Real SpotLight aligned with the spreading cone
+    const torchSpotLight = new THREE.SpotLight(0xfff1a6, 0, 7.5, Math.PI * 0.24, 0.65, 1.1);
+    torchSpotLight.position.set(0, 0.20, 0);
+    torchSpotLight.target.position.set(0, 2.5, 0);
+    torchGroup.add(torchSpotLight, torchSpotLight.target);
+
+    // Soft glowing light pool projected onto the studio floor where the torch aims
+    const floorLightPool = new THREE.Mesh(
+      new THREE.CircleGeometry(0.68, 36),
+      new THREE.MeshBasicMaterial({
+        color: 0xfff3b0,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    floorLightPool.rotation.x = -Math.PI / 2;
+    floorLightPool.position.set(-0.65, 0.006, 1.35);
+    scene.add(floorLightPool);
+
+    /**
+     * =========================================================================
+     * 7. INTERACTIVE STATE, UI BINDINGS, RAYCAST BOOP & CAMERA VIEWS
+     * =========================================================================
+     */
+    const state = {
+      expression: 'neutral',
+      prop: 'none',
+      action: 'idle',
+      boopTimer: 0,
+      spinProgress: 0,
+      blinkTimer: 2.2,
+      blinkAmount: 0,
+      iconPopTimer: 0.55,
+      mouseNDC: new THREE.Vector2(0, 0),
+      mouseActive: false,
+      mouseLastMove: 0
+    };
+
+    const CAM_PRESETS = {
+      studio: { pos: [2.35, 1.85, 4.35], target: [0, 1.24, 0] },
+      front:  { pos: [0.00, 1.48, 4.85], target: [0, 1.24, 0] },
+      left:   { pos: [-4.85, 1.48, 0.00], target: [0, 1.24, 0] },
+      right:  { pos: [4.85, 1.48, 0.00], target: [0, 1.24, 0] },
+      back:   { pos: [0.00, 1.48, -4.85], target: [0, 1.24, 0] }
+    };
+
+    let camTransition = null;
+
+    function setCameraView(viewKey) {
+      const preset = CAM_PRESETS[viewKey];
+      if (!preset) return;
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...preset.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...preset.target),
+        t: 0
+      };
+      document.querySelectorAll('[data-cam]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cam === viewKey);
+      });
+    }
+
+    function setExpression(expr) {
+      state.expression = expr;
+      state.iconPopTimer = 0.55;
+      if (comicTextures[expr]) {
+        headIconMat.map = comicTextures[expr];
+        headIconMat.needsUpdate = true;
+      }
+      document.querySelectorAll('[data-expr]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.expr === expr);
+      });
+    }
+
+    function setProp(prop) {
+      state.prop = prop;
+      const holdingHandItem = prop === 'knife' || prop === 'flashlight';
+
+      // Switch left wing between relaxed open-feather fan and curled grip-hand!
+      leftWing.openFeathersGroup.visible = !holdingHandItem;
+      leftWing.gripHandGroup.visible = holdingHandItem;
+
+      sunglassesGroup.visible = prop === 'sunglasses';
+      knifeGroup.visible = prop === 'knife';
+      torchGroup.visible = prop === 'flashlight';
+      torchSpotLight.intensity = prop === 'flashlight' ? 3.2 : 0;
+      floorLightPool.visible = prop === 'flashlight';
+
+      document.querySelectorAll('[data-prop]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.prop === prop);
+      });
+    }
+
+    function setAction(act) {
+      state.action = act;
+      if (act === 'spin') state.spinProgress = 0;
+      document.querySelectorAll('[data-act]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.act === act);
+      });
+    }
+
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => setCameraView(btn.dataset.cam));
+    });
+    document.querySelectorAll('[data-expr]').forEach((btn) => {
+      btn.addEventListener('click', () => setExpression(btn.dataset.expr));
+    });
+    document.querySelectorAll('[data-prop]').forEach((btn) => {
+      btn.addEventListener('click', () => setProp(btn.dataset.prop));
+    });
+    document.querySelectorAll('[data-act]').forEach((btn) => {
+      btn.addEventListener('click', () => setAction(btn.dataset.act));
+    });
+
+    controls.addEventListener('start', () => {
+      camTransition = null;
+      document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active'));
+    });
+
+    const raycaster = new THREE.Raycaster();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener('pointermove', (e) => {
+      state.mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      state.mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      state.mouseActive = true;
+      state.mouseLastMove = performance.now();
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      const ndc = new THREE.Vector2(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(gooseRoot.children, true);
+      if (hits.length > 0) {
+        state.boopTimer = 0.65;
+        state.iconPopTimer = 0.55;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    /**
+     * =========================================================================
+     * 8. PROCEDURAL ANIMATION & SMOOTH EXPRESSION LOOP
+     * =========================================================================
+     */
+    const clock = new THREE.Clock();
+
+    const pose = {
+      bodyY: 0.24,
+      bodyRotX: 0,
+      bodyRotY: 0,
+      bodyRotZ: 0,
+      squashX: 1,
+      squashY: 1,
+      headRotX: 0,
+      headRotY: 0,
+      headRotZ: 0,
+      headY: 1.24,
+      // Left Wing
+      lWingX: 0.10,
+      lWingY: 0.06,
+      lWingZ: -0.11,
+      lElbowX: 0.18,
+      lElbowY: -0.05,
+      lElbowZ: 0.08,
+      lWristX: 0.08,
+      lWristY: 0,
+      lWristZ: 0.04,
+      lFeatherSpread: 0.0,
+      // Right Wing
+      rWingX: 0.10,
+      rWingY: -0.06,
+      rWingZ: 0.11,
+      rElbowX: 0.18,
+      rElbowY: 0.05,
+      rElbowZ: -0.08,
+      rWristX: 0.08,
+      rWristZ: -0.04,
+      rFeatherSpread: 0.0,
+      // Facial & Feet
+      beakOpen: 0,
+      beakFrown: 0,
+      eyeScale: 1,
+      cheekScale: 1,
+      cheekOpacity: 0.78,
+      lFootY: 0.24,
+      rFootY: 0.24,
+      lFootRotX: 0,
+      rFootRotX: 0,
+      lFootRotY: 0.16,
+      rFootRotY: -0.16,
+      tailRotZ: 0
+    };
+
+    const tempTorchWorldPos = new THREE.Vector3();
+    const tempTorchWorldDir = new THREE.Vector3();
+    const tempQuat = new THREE.Quaternion();
+
+    function damp(current, target, lambda, dt) {
+      return THREE.MathUtils.lerp(current, target, 1 - Math.exp(-lambda * dt));
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // 1. Camera Preset Smooth Interpolation
+      if (camTransition) {
+        camTransition.t += dt * 2.6;
+        const u = Math.min(1, camTransition.t);
+        const ease = u * u * (3 - 2 * u);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (u >= 1) camTransition = null;
+      }
+      controls.update();
+
+      // 2. Blinking Logic
+      state.blinkTimer -= dt;
+      if (state.blinkTimer <= 0) {
+        state.blinkAmount = 1;
+        state.blinkTimer = Math.random() < 0.18 ? 0.22 : 2.4 + Math.random() * 2.8;
+      }
+      if (state.blinkAmount > 0) {
+        state.blinkAmount = Math.max(0, state.blinkAmount - dt * 6.5);
+      }
+
+      // 3. Target Pose Calculation
+      const breath = Math.sin(t * 2.4);
+      let tBodyY = 0.24 + breath * 0.012;
+      let tBodyRotX = 0;
+      let tBodyRotY = 0;
+      let tBodyRotZ = Math.sin(t * 1.2) * 0.018;
+      let tSquashX = 1 - breath * 0.012;
+      let tSquashY = 1 + breath * 0.015;
+
+      let tHeadRotX = 0;
+      let tHeadRotY = 0;
+      let tHeadRotZ = Math.sin(t * 1.5 + 0.5) * 0.03;
+      let tHeadY = 1.24;
+
+      const breathWave = Math.sin(t * 2.4);
+      const breathLag = Math.sin(t * 2.4 - 0.55);
+      let tLWingX = 0.11;
+      let tLWingY = 0.06;
+      let tLWingZ = -0.11 - breathWave * 0.022;
+      let tLElbowX = 0.18;
+      let tLElbowY = -0.06;
+      let tLElbowZ = 0.09 + breathLag * 0.018;
+      let tLWristX = 0.08;
+      let tLWristY = 0.0;
+      let tLWristZ = 0.04 + breathLag * 0.015;
+      let tLFeatherSpread = 0.02 + Math.max(0, breathLag) * 0.03;
+
+      let tRWingX = 0.11;
+      let tRWingY = -0.06;
+      let tRWingZ = 0.11 + breathWave * 0.022;
+      let tRElbowX = 0.18;
+      let tRElbowY = 0.06;
+      let tRElbowZ = -0.09 - breathLag * 0.018;
+      let tRWristX = 0.08;
+      let tRWristZ = -0.04 - breathLag * 0.015;
+      let tRFeatherSpread = 0.02 + Math.max(0, breathLag) * 0.03;
+
+      let tLFootY = 0.24;
+      let tRFootY = 0.24;
+      let tLFootRotX = 0;
+      let tRFootRotX = 0;
+      let tLFootRotY = 0.16;
+      let tRFootRotY = -0.16;
+      let tTailRotZ = Math.sin(t * 3.2) * 0.08;
+
+      // --- Apply Action Overrides ---
+      if (state.action === 'wave') {
+        const wCycle = t * 9.0;
+        tRWingX = -0.18;
+        tRWingY = -0.12;
+        tRWingZ = 1.65 + Math.sin(wCycle) * 0.22;
+        tRElbowX = -0.12;
+        tRElbowZ = 0.34 + Math.sin(wCycle - 0.65) * 0.26;
+        tRWristX = -0.08;
+        tRWristZ = 0.18 + Math.sin(wCycle - 1.2) * 0.24;
+        tRFeatherSpread = 0.34 + Math.sin(wCycle - 0.8) * 0.08;
+
+        tLWingZ = -0.36 - Math.sin(wCycle * 0.5) * 0.06;
+        tLElbowZ = 0.14;
+        tLFeatherSpread = 0.10;
+
+        tHeadRotZ = -0.12 + Math.sin(wCycle * 0.5) * 0.05;
+        tBodyY = 0.24 + Math.abs(Math.sin(wCycle * 0.5)) * 0.035;
+      } else if (state.action === 'walk') {
+        const w = t * 8.5;
+        tBodyY = 0.24 + Math.abs(Math.sin(w)) * 0.045;
+        tBodyRotZ = Math.sin(w) * 0.095;
+        tBodyRotY = Math.sin(w) * 0.11;
+        tBodyRotX = 0.05;
+        tLFootY = 0.24 + Math.max(0, Math.sin(w)) * 0.09;
+        tRFootY = 0.24 + Math.max(0, -Math.sin(w)) * 0.09;
+        tLFootRotX = Math.cos(w) * 0.35;
+        tRFootRotX = -Math.cos(w) * 0.35;
+
+        tLWingX = 0.08 - Math.cos(w) * 0.16;
+        tLWingZ = -0.26 + Math.sin(w) * 0.12;
+        tLElbowX = 0.22 + Math.sin(w) * 0.12;
+        tLWristZ = -Math.sin(w - 0.5) * 0.14;
+        tLFeatherSpread = 0.12 + Math.max(0, Math.sin(w)) * 0.10;
+
+        tRWingX = 0.08 + Math.cos(w) * 0.16;
+        tRWingZ = 0.26 + Math.sin(w) * 0.12;
+        tRElbowX = 0.22 - Math.sin(w) * 0.12;
+        tRWristZ = -Math.sin(w - 0.5) * 0.14;
+        tRFeatherSpread = 0.12 + Math.max(0, -Math.sin(w)) * 0.10;
+
+        tTailRotZ = Math.sin(w * 2) * 0.18;
+      } else if (state.action === 'jump') {
+        const j = (t * 1.45) % 1;
+        if (j < 0.22) {
+          const k = j / 0.22;
+          tSquashY = 1 - k * 0.16;
+          tSquashX = 1 + k * 0.12;
+          tBodyY = 0.24 - k * 0.04;
+          tLWingX = 0.28 * k;
+          tRWingX = 0.28 * k;
+          tLWingZ = -0.22;
+          tRWingZ = 0.22;
+        } else if (j < 0.78) {
+          const air = (j - 0.22) / 0.56;
+          const arc = 4 * air * (1 - air);
+          tBodyY = 0.24 + arc * 0.58;
+          tLFootY = 0.24 + arc * 0.52;
+          tRFootY = 0.24 + arc * 0.52;
+          tLFootRotX = arc * 0.35;
+          tRFootRotX = arc * 0.35;
+          tSquashY = 1 + arc * 0.11;
+          tSquashX = 1 - arc * 0.07;
+
+          tLWingX = -0.10 * arc;
+          tLWingZ = -0.22 - arc * 1.65;
+          tLElbowZ = -0.24 * arc;
+          tLWristZ = -0.18 * arc;
+          tLFeatherSpread = arc * 0.44;
+
+          tRWingX = -0.10 * arc;
+          tRWingZ = 0.22 + arc * 1.65;
+          tRElbowZ = 0.24 * arc;
+          tRWristZ = 0.18 * arc;
+          tRFeatherSpread = arc * 0.44;
+        } else {
+          const land = 1 - (j - 0.78) / 0.22;
+          tSquashY = 1 - land * 0.15;
+          tSquashX = 1 + land * 0.11;
+          tBodyY = 0.24 - land * 0.03;
+          tLWingZ = -0.18 - land * 0.45;
+          tRWingZ = 0.18 + land * 0.45;
+          tLElbowZ = land * 0.22;
+          tRElbowZ = -land * 0.22;
+          tLFeatherSpread = land * 0.18;
+          tRFeatherSpread = land * 0.18;
+        }
+      } else if (state.action === 'dance') {
+        const d = t * 6.2;
+        const flapL = Math.sin(d);
+        const flapR = Math.sin(d + Math.PI * 0.25);
+        tBodyY = 0.24 + Math.abs(Math.sin(d)) * 0.07;
+        tBodyRotZ = Math.sin(d * 0.5) * 0.14;
+        tBodyRotY = Math.sin(d * 0.5) * 0.22;
+        tSquashY = 1 + Math.sin(d * 2) * 0.05;
+        tSquashX = 1 - Math.sin(d * 2) * 0.04;
+
+        tLWingZ = -1.15 - flapL * 0.55;
+        tLElbowZ = Math.sin(d - 0.65) * 0.32;
+        tLWristZ = Math.sin(d - 1.15) * 0.28;
+        tLFeatherSpread = 0.28 + Math.max(0, -flapL) * 0.20;
+
+        tRWingZ = 1.15 + flapR * 0.55;
+        tRElbowZ = -Math.sin(d + Math.PI * 0.25 - 0.65) * 0.32;
+        tRWristZ = -Math.sin(d + Math.PI * 0.25 - 1.15) * 0.28;
+        tRFeatherSpread = 0.28 + Math.max(0, -flapR) * 0.20;
+
+        tHeadRotZ = -Math.sin(d * 0.5) * 0.18;
+        tLFootY = 0.24 + Math.max(0, Math.sin(d)) * 0.06;
+        tRFootY = 0.24 + Math.max(0, -Math.sin(d)) * 0.06;
+      } else if (state.action === 'spin') {
+        state.spinProgress += dt * 1.45;
+        if (state.spinProgress >= Math.PI * 2) {
+          state.spinProgress = 0;
+          setAction('idle');
+        } else {
+          tBodyRotY = state.spinProgress;
+          tBodyY = 0.24 + Math.sin(state.spinProgress * 0.5) * 0.08;
+          tLWingZ = -0.95;
+          tRWingZ = 0.95;
+          tLElbowZ = -0.15;
+          tRElbowZ = 0.15;
+          tLFeatherSpread = 0.32;
+          tRFeatherSpread = 0.32;
+        }
+      }
+
+      // --- Apply Expression Overrides ---
+      let tBeakOpen = 0;
+      let tBeakFrown = 0;
+      let tEyeScale = 1;
+      let tCheekScale = 1;
+      let tCheekOpacity = 0.78;
+
+      const isHappy = state.expression === 'happy';
+      const isShy = state.expression === 'shy';
+      const isAngry = state.expression === 'angry';
+      const isSurprised = state.expression === 'surprised';
+
+      leftEye.pupil.visible = !isHappy;
+      rightEye.pupil.visible = !isHappy;
+      leftEye.happyArc.visible = isHappy;
+      rightEye.happyArc.visible = isHappy;
+
+      leftEye.brow.visible = isAngry || isShy || isSurprised;
+      rightEye.brow.visible = isAngry || isShy || isSurprised;
+      cheeks.forEach((c) => (c.shyLines.visible = isShy));
+
+      if (isHappy) {
+        tBeakOpen = 0.42;
+        tCheekScale = 1.18;
+        tCheekOpacity = 0.88;
+        if (state.action === 'idle') {
+          const hFlap = Math.sin(t * 5.2);
+          tLWingX = -0.08;
+          tLWingZ = -1.55 - hFlap * 0.14;
+          tLElbowZ = -0.18 + Math.sin(t * 5.2 - 0.5) * 0.10;
+          tLWristZ = -0.12;
+          tLFeatherSpread = 0.36;
+
+          tRWingX = -0.08;
+          tRWingZ = 1.55 + hFlap * 0.14;
+          tRElbowZ = 0.18 - Math.sin(t * 5.2 - 0.5) * 0.10;
+          tRWristZ = 0.12;
+          tRFeatherSpread = 0.36;
+
+          tBodyY += Math.abs(Math.sin(t * 4.5)) * 0.03;
+        }
+      } else if (isShy) {
+        tCheekScale = 1.38;
+        tCheekOpacity = 0.94;
+        tHeadRotX = 0.18;
+        tHeadRotZ = 0.14;
+        tHeadY = 1.20;
+        tLFootRotY = -0.22;
+        tRFootRotY = 0.22;
+        if (state.action === 'idle') {
+          const fidget = Math.sin(t * 6) * 0.04;
+          tLWingX = -0.42;
+          tLWingY = -0.35;
+          tLWingZ = 0.22;
+          tLElbowX = -0.45;
+          tLElbowY = -0.38;
+          tLElbowZ = 0.38 + fidget;
+          tLWristX = -0.15;
+          tLFeatherSpread = 0.05;
+
+          tRWingX = -0.42;
+          tRWingY = 0.35;
+          tRWingZ = -0.22;
+          tRElbowX = -0.45;
+          tRElbowY = 0.38;
+          tRElbowZ = -0.38 - fidget;
+          tRWristX = -0.15;
+          tRFeatherSpread = 0.05;
+        }
+        leftEye.brow.rotation.z = -0.24;
+        rightEye.brow.rotation.z = 0.24;
+        leftEye.brow.position.y = 0.068;
+        rightEye.brow.position.y = 0.068;
+      } else if (isAngry) {
+        tBeakFrown = 1;
+        tSquashX = 1.06;
+        tSquashY = 0.96;
+        tHeadRotX = 0.12;
+        tBodyRotZ = Math.sin(t * 28) * 0.012;
+        if (state.action === 'idle') {
+          tLWingX = 0.12;
+          tLWingZ = -0.78;
+          tLElbowZ = 0.72;
+          tLWristZ = 0.24;
+          tLFeatherSpread = 0.04;
+
+          tRWingX = 0.12;
+          tRWingZ = 0.78;
+          tRElbowZ = -0.72;
+          tRWristZ = -0.24;
+          tRFeatherSpread = 0.04;
+
+          tRFootY = 0.24 + Math.max(0, Math.sin(t * 9)) * 0.045;
+          tRFootRotX = -Math.max(0, Math.sin(t * 9)) * 0.22;
+        }
+        leftEye.brow.rotation.z = 0.34;
+        rightEye.brow.rotation.z = -0.34;
+        leftEye.brow.position.y = 0.046;
+        rightEye.brow.position.y = 0.046;
+      } else if (isSurprised) {
+        tBeakOpen = 0.52;
+        tEyeScale = 1.24;
+        tCheekScale = 0.85;
+        tHeadY = 1.27;
+        if (state.action === 'idle') {
+          tLWingX = -0.58;
+          tLWingY = -0.22;
+          tLWingZ = -0.95;
+          tLElbowX = -0.45;
+          tLElbowZ = 0.55;
+          tLFeatherSpread = 0.32;
+
+          tRWingX = -0.58;
+          tRWingY = 0.22;
+          tRWingZ = 0.95;
+          tRElbowX = -0.45;
+          tRElbowZ = -0.55;
+          tRFeatherSpread = 0.32;
+        }
+        leftEye.brow.rotation.z = -0.15;
+        rightEye.brow.rotation.z = 0.15;
+        leftEye.brow.position.y = 0.088;
+        rightEye.brow.position.y = 0.088;
+      }
+
+      // --- Natural Cartoon Arm/Elbow/Wrist Pose when Gripping Knife or Flashlight ---
+      if (state.prop === 'knife') {
+        // Bend elbow forward & inward so the curled wing-hand holds the knife heroically
+        tLWingX = -0.46;
+        tLWingY = -0.18;
+        tLWingZ = -0.42 + Math.sin(t * 3.0) * 0.04;
+        tLElbowX = -0.52;
+        tLElbowY = -0.16;
+        tLElbowZ = 0.32;
+        tLWristX = -0.22;
+        tLWristY = 0.18;
+        tLWristZ = 0.12;
+      } else if (state.prop === 'flashlight') {
+        // Extend wing forward/outward like Mr. Bean sweeping a flashlight in the dark!
+        const sweep = Math.sin(t * 1.35);
+        tLWingX = -0.58;
+        tLWingY = -0.22 + sweep * 0.26;
+        tLWingZ = -0.34;
+        tLElbowX = -0.44;
+        tLElbowY = -0.12;
+        tLElbowZ = 0.22;
+        tLWristX = -0.16 + Math.cos(t * 1.35) * 0.06;
+        tLWristY = 0.14;
+        tLWristZ = 0.08;
+
+        beamShaderMat.uniforms.uTime.value = t;
+        coreBeamMat.uniforms.uTime.value = t;
+        const flicker = 0.60 + Math.sin(t * 19) * 0.025;
+        beamShaderMat.uniforms.uIntensity.value = flicker;
+      }
+
+      // --- Boop Click Reaction ---
+      if (state.boopTimer > 0) {
+        state.boopTimer = Math.max(0, state.boopTimer - dt);
+        const b = Math.sin((state.boopTimer / 0.65) * Math.PI);
+        tBodyY += b * 0.16;
+        tSquashY += b * 0.12;
+        tSquashX -= b * 0.08;
+        tLWingZ -= b * 0.7;
+        tRWingZ += b * 0.9;
+        tLElbowZ -= b * 0.15;
+        tRElbowZ += b * 0.2;
+        tLFeatherSpread = Math.max(tLFeatherSpread, b * 0.38);
+        tRFeatherSpread = Math.max(tRFeatherSpread, b * 0.38);
+        tBeakOpen = Math.max(tBeakOpen, b * 0.45);
+      }
+
+      // --- Cursor Look-At Tracking ---
+      const pointerFresh = state.mouseActive && performance.now() - state.mouseLastMove < 5000;
+      if (pointerFresh && state.action !== 'spin') {
+        tHeadRotY += state.mouseNDC.x * 0.36;
+        tHeadRotX += -state.mouseNDC.y * 0.24;
+      }
+
+      // 4. Smoothly Damp All Pose Values
+      pose.bodyY = damp(pose.bodyY, tBodyY, 14, dt);
+      pose.bodyRotX = damp(pose.bodyRotX, tBodyRotX, 12, dt);
+      pose.bodyRotY = state.action === 'spin' ? tBodyRotY : damp(pose.bodyRotY, tBodyRotY, 12, dt);
+      pose.bodyRotZ = damp(pose.bodyRotZ, tBodyRotZ, 12, dt);
+      pose.squashX = damp(pose.squashX, tSquashX, 14, dt);
+      pose.squashY = damp(pose.squashY, tSquashY, 14, dt);
+
+      pose.headRotX = damp(pose.headRotX, tHeadRotX, 10, dt);
+      pose.headRotY = damp(pose.headRotY, tHeadRotY, 10, dt);
+      pose.headRotZ = damp(pose.headRotZ, tHeadRotZ, 10, dt);
+      pose.headY = damp(pose.headY, tHeadY, 12, dt);
+
+      pose.lWingX = damp(pose.lWingX, tLWingX, 13, dt);
+      pose.lWingY = damp(pose.lWingY, tLWingY, 13, dt);
+      pose.lWingZ = damp(pose.lWingZ, tLWingZ, 13, dt);
+      pose.lElbowX = damp(pose.lElbowX, tLElbowX, 11, dt);
+      pose.lElbowY = damp(pose.lElbowY, tLElbowY, 11, dt);
+      pose.lElbowZ = damp(pose.lElbowZ, tLElbowZ, 11, dt);
+      pose.lWristX = damp(pose.lWristX, tLWristX, 10, dt);
+      pose.lWristY = damp(pose.lWristY, tLWristY, 10, dt);
+      pose.lWristZ = damp(pose.lWristZ, tLWristZ, 10, dt);
+      pose.lFeatherSpread = damp(pose.lFeatherSpread, tLFeatherSpread, 11, dt);
+
+      pose.rWingX = damp(pose.rWingX, tRWingX, 13, dt);
+      pose.rWingY = damp(pose.rWingY, tRWingY, 13, dt);
+      pose.rWingZ = damp(pose.rWingZ, tRWingZ, 13, dt);
+      pose.rElbowX = damp(pose.rElbowX, tRElbowX, 11, dt);
+      pose.rElbowY = damp(pose.rElbowY, tRElbowY, 11, dt);
+      pose.rElbowZ = damp(pose.rElbowZ, tRElbowZ, 11, dt);
+      pose.rWristX = damp(pose.rWristX, tRWristX, 10, dt);
+      pose.rWristZ = damp(pose.rWristZ, tRWristZ, 10, dt);
+      pose.rFeatherSpread = damp(pose.rFeatherSpread, tRFeatherSpread, 11, dt);
+
+      pose.beakOpen = damp(pose.beakOpen, tBeakOpen, 14, dt);
+      pose.beakFrown = damp(pose.beakFrown, tBeakFrown, 14, dt);
+      pose.eyeScale = damp(pose.eyeScale, tEyeScale, 14, dt);
+      pose.cheekScale = damp(pose.cheekScale, tCheekScale, 12, dt);
+      pose.cheekOpacity = damp(pose.cheekOpacity, tCheekOpacity, 12, dt);
+
+      pose.lFootY = damp(pose.lFootY, tLFootY, 16, dt);
+      pose.rFootY = damp(pose.rFootY, tRFootY, 16, dt);
+      pose.lFootRotX = damp(pose.lFootRotX, tLFootRotX, 16, dt);
+      pose.rFootRotX = damp(pose.rFootRotX, tRFootRotX, 16, dt);
+      pose.lFootRotY = damp(pose.lFootRotY, tLFootRotY, 12, dt);
+      pose.rFootRotY = damp(pose.rFootRotY, tRFootRotY, 12, dt);
+      pose.tailRotZ = damp(pose.tailRotZ, tTailRotZ, 12, dt);
+
+      // 5. Apply Transforms to 3D Rig
+      gooseRoot.rotation.y = pose.bodyRotY;
+
+      bodyPivot.position.y = pose.bodyY;
+      bodyPivot.rotation.set(pose.bodyRotX, 0, pose.bodyRotZ);
+      bodyPivot.scale.set(pose.squashX, pose.squashY, pose.squashX);
+
+      headPivot.position.y = pose.headY;
+      headPivot.rotation.set(pose.headRotX, pose.headRotY, pose.headRotZ);
+
+      // Animate Floating Comic Head Icons with spring pop-in & playful float
+      if (state.iconPopTimer > 0) {
+        state.iconPopTimer = Math.max(0, state.iconPopTimer - dt);
+      }
+      const popU = 1 - state.iconPopTimer / 0.55;
+      const springScale = state.iconPopTimer > 0
+        ? 1 + Math.sin(popU * Math.PI * 2.5) * 0.28 * (1 - popU)
+        : 1 + Math.sin(t * 4.2) * 0.045;
+      const iconBobY = 0.86 + Math.sin(t * 3.6) * 0.025;
+      headIconAnchor.position.y = iconBobY;
+      headIconSprite.scale.set(1.08 * springScale, 0.54 * springScale, 1);
+      headIconMat.rotation = Math.sin(t * 2.8) * 0.04;
+
+      // Multi-jointed Left & Right Wing Articulation
+      leftWing.shoulder.rotation.set(pose.lWingX, pose.lWingY, pose.lWingZ);
+      leftWing.forearm.rotation.set(pose.lElbowX, pose.lElbowY, pose.lElbowZ);
+      leftWing.wrist.rotation.set(pose.lWristX, pose.lWristY, pose.lWristZ);
+      leftWing.feathers.forEach((f) => {
+        const ripple = Math.sin(t * 4.5 - f.idx * 0.55) * 0.025 * (0.3 + pose.lFeatherSpread);
+        f.pivot.rotation.z = leftWing.side * (f.basePitch + f.spreadMult * pose.lFeatherSpread + ripple);
+      });
+
+      rightWing.shoulder.rotation.set(pose.rWingX, pose.rWingY, pose.rWingZ);
+      rightWing.forearm.rotation.set(pose.rElbowX, pose.rElbowY, pose.rElbowZ);
+      rightWing.wrist.rotation.set(pose.rWristX, 0, pose.rWristZ);
+      rightWing.feathers.forEach((f) => {
+        const ripple = Math.sin(t * 4.5 - f.idx * 0.55) * 0.025 * (0.3 + pose.rFeatherSpread);
+        f.pivot.rotation.z = rightWing.side * (f.basePitch + f.spreadMult * pose.rFeatherSpread + ripple);
+      });
+
+      // Update Floor Light Pool position where the flashlight beam hits the ground
+      if (state.prop === 'flashlight') {
+        torchGroup.updateWorldMatrix(true, false);
+        torchGroup.getWorldPosition(tempTorchWorldPos);
+        torchGroup.getWorldQuaternion(tempQuat);
+        tempTorchWorldDir.set(0, 1, 0).applyQuaternion(tempQuat).normalize();
+        if (tempTorchWorldDir.y < -0.05) {
+          const hitDist = Math.min(3.4, (0.006 - tempTorchWorldPos.y) / tempTorchWorldDir.y);
+          const hitX = tempTorchWorldPos.x + tempTorchWorldDir.x * hitDist;
+          const hitZ = tempTorchWorldPos.z + tempTorchWorldDir.z * hitDist;
+          floorLightPool.position.set(hitX, 0.006, hitZ);
+          const poolRadius = 0.25 + hitDist * 0.30;
+          floorLightPool.scale.setScalar(poolRadius / 0.68);
+          floorLightPool.material.opacity = Math.max(0.08, 0.36 - hitDist * 0.07);
+        } else {
+          floorLightPool.material.opacity = 0.0;
+        }
+      }
+
+      tailGroup.rotation.z = pose.tailRotZ;
+
+      // Eyes & Blink
+      const blinkScaleY = 1 - Math.sin(Math.PI * state.blinkAmount) * 0.92;
+      [leftEye, rightEye].forEach((eye) => {
+        eye.pupil.scale.set(
+          0.95 * pose.eyeScale,
+          1.12 * pose.eyeScale * blinkScaleY,
+          0.55
+        );
+      });
+
+      // Cheeks
+      MAT.cheek.opacity = pose.cheekOpacity;
+      cheeks.forEach((c) => {
+        c.group.scale.setScalar(pose.cheekScale);
+      });
+
+      // Beak Open / Frown
+      lowerBeakPivot.rotation.x = pose.beakOpen;
+      mouthInner.visible = pose.beakOpen > 0.06;
+      tongueMesh.visible = pose.beakOpen > 0.06;
+      upperBeak.rotation.x = pose.beakFrown * 0.14;
+      beakGroup.scale.set(
+        isSurprised ? 0.84 : 1 + pose.beakFrown * 0.08,
+        isSurprised ? 1.18 : 1,
+        1
+      );
+
+      // Feet & Contact Shadow
+      leftFoot.position.y = pose.lFootY;
+      rightFoot.position.y = pose.rFootY;
+      leftFoot.rotation.set(pose.lFootRotX, pose.lFootRotY, 0);
+      rightFoot.rotation.set(pose.rFootRotX, pose.rFootRotY, 0);
+
+      const heightAboveGround = Math.max(0, pose.bodyY - 0.24);
+      const shadowScale = Math.max(0.55, 1 - heightAboveGround * 0.55);
+      contactShadow.scale.set(1.05 * shadowScale, 0.92 * shadowScale, 1);
+      MAT.groundShadow.opacity = 0.42 * shadowScale;
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      animate();
+    };
+  </script>
+</body>
+</html>

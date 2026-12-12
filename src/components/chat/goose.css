@@ -1,0 +1,171 @@
+/* Goose companion layer around the concierge chat.
+   The stage fills the closed launcher and perches above the open panel.
+   Chat surface styling lives in global.css; this file positions the stage,
+   hit target, hint plaque and badge on top of it. */
+
+.goose-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 450ms var(--ease);
+}
+.goose-stage.is-ready { opacity: 1; }
+
+/* perched above the open panel — the feet overlap the header edge by 32px */
+.chat-launcher.is-open .goose-stage {
+  inset: auto auto calc(100% - 32px) 50%;
+  width: 250px;
+  height: 284px;
+  transform: translateX(-50%);
+  z-index: 3;
+  animation: rm-goose-perch 340ms var(--ease) both;
+}
+
+.goose-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+
+/* a real button over the bird so the site cursor and keyboard work */
+.goose-hit {
+  position: absolute;
+  left: 16%;
+  top: 10%;
+  width: 68%;
+  height: 84%;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.goose-hit:focus-visible {
+  outline: 1px solid var(--accent-precious);
+  outline-offset: 3px;
+}
+
+/* hairline plaque, not a speech bubble */
+.chat-hint {
+  position: absolute;
+  right: calc(100% - 24px);
+  bottom: 40%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  font: 500 9px/14px var(--font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 280ms var(--ease), transform 280ms var(--ease);
+  pointer-events: none;
+}
+.chat-hint.is-on { opacity: 1; transform: none; }
+.chat-hint i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-precious);
+}
+.chat-hint::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  width: 9px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* unread badge — over the bird's shoulder, or beside the fallback icon */
+.chat-launcher > .chat-unread {
+  top: 13%;
+  right: 24%;
+  z-index: 6;
+  border: 1px solid var(--surface-base);
+}
+.chat-launcher:not(.is-ready) > .chat-unread {
+  top: auto;
+  right: -5px;
+  bottom: 46px;
+}
+
+.chat-fallback {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: block;
+  pointer-events: auto;
+}
+
+@keyframes rm-goose-perch {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes rm-sheet-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 899px) {
+  .chat-launcher.is-open .goose-stage {
+    width: 220px;
+    height: 250px;
+    bottom: calc(100% - 28px);
+  }
+  .goose-hit { left: 14%; top: 8%; width: 72%; height: 86%; }
+  .chat-hint {
+    right: auto;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    padding: 6px 10px;
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    transform: translate(-50%, 4px);
+  }
+  .chat-hint.is-on { transform: translate(-50%, 0); }
+  .chat-hint::after {
+    top: auto;
+    right: auto;
+    bottom: -10px;
+    left: 50%;
+    width: 1px;
+    height: 9px;
+  }
+  .chat-launcher > .chat-unread { top: 10%; right: 20%; }
+  .chat-launcher:not(.is-ready) > .chat-unread { bottom: 40px; }
+}
+
+/* short desktop windows — shrink the perch instead of the chat */
+@media (min-width: 900px) and (max-height: 660px) {
+  .chat-launcher.is-open .goose-stage { width: 206px; height: 234px; }
+}
+
+/* landscape phones — no vertical room to perch, so the goose folds away */
+@media (max-width: 899px) and (max-height: 520px) {
+  .chat-launcher.is-open .goose-stage { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goose-stage, .chat-hint { transition: none; }
+  .chat-launcher.is-open .goose-stage { animation: none; }
+}
